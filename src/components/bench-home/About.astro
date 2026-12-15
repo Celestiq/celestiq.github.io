@@ -1,0 +1,40 @@
+---
+/** About: a print of the portrait taped to the bench, then the path as a line of entries with pencil sketches. */
+import { Image } from 'astro:assets';
+import portrait from '~/assets/aayush.jpg';
+import { url } from '~/lib/url';
+const path: { year?: string; text: string; sketch?: [string, number] }[] = [
+  { year: '2021', text: 'We built a boat that collects rubbish from the Brahmaputra river.', sketch: ['boat', 920 / 523] },
+  { text: 'I made a belt that guides blind people with small vibrations.', sketch: ['belt', 791 / 366] },
+  { year: '2022', text: 'I led a team of 60 people that built a Mars rover. I designed its arm. We reached the finals of the International Rover Challenge.', sketch: ['rover', 778 / 508] },
+  { year: '2024', text: 'At SiriusAI, I built an AI that checks invoices. It cut the checking time by 90%.' },
+  { year: '2025', text: 'I left to build robots: drones on a cable, and arms that you control from far away.', sketch: ['drone', 601 / 617] },
+  { year: '2025', text: 'I joined Turing. I test how well new AI agents do their work.' },
+  { year: '2026', text: 'I studied public policy at the Takshashila Institution. I built the projects on this page.' },
+];
+---
+<section class="about" id="about" aria-labelledby="h-about">
+  <div class="wrap ab-in">
+    <div class="ab-top">
+      <figure class="print">
+        <Image src={portrait} width={560} height={700} fit="cover" position="top" densities={[1, 2]} alt="Aayush Sharma in a dark suit, smiling, outdoors under a tree." />
+        <span class="strip s1" aria-hidden="true"></span><span class="strip s2" aria-hidden="true"></span>
+      </figure>
+      <div class="ab-say">
+        <h2 id="h-about">I started with robots.</h2>
+        <p class="lede">I studied mechanical engineering at IIT Guwahati. Robots led me to AI. Now I build both.</p>
+      </div>
+    </div>
+    <ol class="path">
+      {path.map((p) => (
+        <li class:list={{ has: !!p.sketch }}>
+          <span class="yr">{p.year}</span>
+          <p>{p.text}</p>
+          {p.sketch && <span class="sk" aria-hidden="true" style={`--m:url(${url(`/sketches/${p.sketch[0]}.webp`)}); aspect-ratio:${p.sketch[1].toFixed(3)}`}></span>}
+        </li>
+      ))}
+    </ol>
+    <p class="cap">These are sketches, made with an AI image model.</p>
+    <p class="cv"><a href={url('/resume/')}>See my résumé</a></p>
+  </div>
+</section>

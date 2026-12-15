@@ -1,0 +1,30 @@
+/* Shared drawing style for the bench objects: top-down, flat fills, ink outlines with round joins,
+   one hard shadow falling down-right. Units are SVG user units, so a mini copy keeps its proportions. */
+.ob { display: block; width: 100%; height: auto; overflow: visible; --sw: 2.6; }
+.ob.mini { --sw: 4.2; }
+.ob .k { stroke: var(--ink); stroke-width: var(--sw); stroke-linejoin: round; stroke-linecap: round; }
+.ob .kt { stroke: var(--ink); stroke-width: calc(var(--sw) * .6); stroke-linejoin: round; stroke-linecap: round; }
+.ob .pn { fill: none; stroke: var(--pencil); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.ob .sh { filter: drop-shadow(6px 8px 0 var(--shadow)); }
+.ob .sh2 { filter: drop-shadow(3px 4px 0 var(--shadow)); }
+.ob .nf { fill: none; }
+.ob .f-paper { fill: var(--paper); } .ob .f-lit { fill: var(--lit); } .ob .f-lit2 { fill: var(--lit-2); } .ob .f-litink { fill: var(--lit-ink); }
+.ob .kl { stroke: var(--lit-ink); stroke-width: calc(var(--sw) * .6); stroke-linejoin: round; stroke-linecap: round; } .ob .f-paper2 { fill: var(--paper-2); }
+.ob .f-bench2 { fill: var(--bench-2); } .ob .f-board { fill: var(--board); }
+.ob .f-metal { fill: var(--metal); } .ob .f-metal2 { fill: var(--metal-2); } .ob .f-metal3 { fill: var(--metal-3); }
+.ob .f-tool { fill: var(--tool); } .ob .f-ink { fill: var(--ink); } .ob .f-soft { fill: var(--ink-soft); }
+.ob .f-tape { fill: var(--tape); } .ob .f-mat { fill: var(--mat); } .ob .f-mat2 { fill: var(--mat-2); } .ob .f-matink { fill: var(--mat-ink); }
+.ob .f-edge { fill: var(--edge); } .ob .f-edge2 { fill: var(--edge-2); }
+.ob .f-wa { fill: var(--wire-a); } .ob .f-wb { fill: var(--wire-b); } .ob .f-wc { fill: var(--wire-c); }
+.ob .f-ok { fill: var(--ok); } .ob .f-stop { fill: var(--stop); } .ob .f-pencil { fill: var(--pencil); }
+/* A cable: an ink outline under a coloured core. */
+.ob .cab-o { fill: none; stroke: var(--ink); stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; }
+.ob .cab { fill: none; stroke-width: 4.2; stroke-linecap: round; stroke-linejoin: round; }
+.ob .s-wa { stroke: var(--wire-a); } .ob .s-wb { stroke: var(--wire-b); } .ob .s-wc { stroke: var(--wire-c); }
+.ob .s-metal { stroke: var(--metal); } .ob .s-metal3 { stroke: var(--metal-3); } .ob .s-ink { stroke: var(--ink); }
+.ob text { stroke: none; }
+
+/* Idle loops play only while the object is in view (.live, set by an observer), or always without JS.
+   With reduced motion the loops stop and each object shows its still pose: the plain attributes in the SVG. */
+:root.js .ob:not(.live) .a { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) { .ob .a { animation: none !important; } }

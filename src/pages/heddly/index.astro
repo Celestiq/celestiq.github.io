@@ -1,0 +1,118 @@
+---
+import Bench from '~/layouts/Bench.astro';
+import PageHero from '~/components/bench/PageHero.astro';
+import Beat from '~/components/bench/Beat.astro';
+import NextUp from '~/components/bench/NextUp.astro';
+import HeroForm from '~/components/heddly/HeroForm';
+import Interview from '~/components/heddly/Interview';
+import Proof from '~/components/heddly/Proof';
+import Turn from '~/components/heddly/Turn.astro';
+import Problem from '~/components/heddly/Problem.astro';
+import '~/components/heddly/heddly.css';
+import { item } from '~/data/bench';
+import { url } from '~/lib/url';
+const b = item('heddly');
+const shots = [
+  { src: url('/heddly/studio-test.webp'), alt: 'The Test screen. On the left, a ruled chat where the answer "it was fine" gets a follow-up question. On the right, each goal with its state, and the next move: probe goal 2, because the last answer was vague.', cap: 'The Test screen. The panel on the right shows each move the planner picks, and why. The interview and its answers are made up.' },
+  { src: url('/heddly/studio-create.webp'), alt: 'The Create screen. A short brief, then three goals, two marked must and one marked nice, and a preview of what the person will see.', cap: 'The Create screen. You write goals, and you mark each one as must-have or optional. The workspace and goals are made up.' },
+  { src: url('/heddly/results-quote.webp'), alt: 'The Results table with one cell open. It shows the answer, its confidence, and the supporting quote, with the message number and character positions.', cap: 'The Results screen. Each cell opens to the quote behind it. The five responses are made up.' },
+];
+---
+<Bench title="Heddly | Aayush Sharma" description={b.line} current="heddly">
+  <PageHero slug="heddly">
+    <HeroForm client:load />
+    <noscript><p class="hf-nojs">A form asks how your last hire went. You tick the answer that it took too long. The form writes back to ask which part. The answer becomes one row in a table, joined to your own words.</p></noscript>
+  </PageHero>
+
+  <Beat title="Forms give you short answers. Interviews take all week.">
+    <p>A form cannot ask why. A person can run five to ten interviews in a week.</p>
+    <Problem slot="show" />
+  </Beat>
+
+  <Beat title="Heddly is a form that asks why." flip>
+    <p>You write what you want to learn. Each person gets a link and a short chat. You get a table, and each answer links to the person's own words.</p>
+  </Beat>
+
+  <section id="demo" class="hd-demo wrap" aria-labelledby="demo-h">
+    <div class="hd-head">
+      <h2 id="demo-h">Let it interview you.</h2>
+      <p class="lede">It takes about two minutes. The topic is the last engineer you hired.</p>
+      <p class="hd-sim">I wrote these questions in advance. In the product, an AI writes them. Your words stay in your browser.</p>
+    </div>
+    <Interview client:visible={{ rootMargin: '900px' }} />
+  </section>
+
+  <section class="hd-more wrap" aria-labelledby="more-h">
+    <div class="hd-head">
+      <h2 id="more-h">One more thing. Try to save an answer without proof.</h2>
+      <p class="lede">The database enforces this rule, so a mistake by the AI cannot break it.</p>
+      <p class="hd-sim">Here, a copy of the rule runs in your browser.</p>
+    </div>
+    <Proof client:visible={{ rootMargin: '900px' }} />
+  </section>
+
+  <section id="build" class="hd-build wrap" aria-labelledby="build-h">
+    <div class="hd-head">
+      <h2 id="build-h">How I built it</h2>
+      <p class="lede">The AI talks. Ordinary code decides what happens next: when to ask again, when to move on and when to stop.</p>
+    </div>
+    <Turn />
+    <div class="hd-details">
+      <details class="more">
+        <summary>How one turn works</summary>
+        <div>
+          <p>Each person has a list of goals. A goal is one thing the interviewer wants to learn, such as "What made the search hard?".</p>
+          <p>First, an AI model reads the chat. It updates the state of each goal: open, partly answered, answered or skipped. Each answer must point to the words it came from.</p>
+          <p>Then the planner picks one move. The planner is ordinary Python code. It reads the goal states, the clock and three limits from one settings file.</p>
+          <p>The limits are two follow-ups per goal, optional goals dropped at 80% of the time, and a close at 100%.</p>
+          <p>Last, a second AI call writes the message for that move. It can change the words. It cannot change the move.</p>
+          <p>Because the planner is code, the time limit and the stop rules are things I can test. A prompt can only ask a model to follow them.</p>
+          <p>The demo on this page runs a TypeScript copy of the planner. It matched the Python original on 1,500 generated states.</p>
+          <p>The proof rule lives in Postgres, the database. A check rejects an answered row with no quote. A trigger, a rule that runs on each change, stops anyone from editing a saved message.</p>
+        </div>
+      </details>
+      <details class="more">
+        <summary>How I test it</summary>
+        <div>
+          <p>Each change to a prompt or a model goes through an evaluation. It is a command that I run by hand. It is outside CI, the tests that run on each commit.</p>
+          <p>The evaluation runs simulated interviews with five simulated people: talkative, brief, hostile, off-topic, and one with basic English.</p>
+          <p>Each simulated person knows a set of facts. The evaluation checks how many of those facts the AI found, and how many of its answers were true.</p>
+          <p>It also counts how often the bot repeats a question, and how often it asks a leading question. A leading question suggests its own answer.</p>
+          <p>Precision is the share of saved answers that are true. Recall is the share of true facts that it found. It fails if precision is under 0.90, recall is under 0.85, or either question rate is over 5%.</p>
+          <p>The first full run had 50 interviews. Precision and recall were both 0.914. The bot repeated no question and asked no leading question.</p>
+          <p>The first test with live traffic found a loop. The bot asked about one partly answered goal for nine turns.</p>
+          <p>The cause: the app rebuilds its state from the database on each turn. The count of follow-ups lived outside the database, so it was lost each time. Now each bot message stores its move, and the counts come from the chat. A test replays that session and finds the loop without the fix.</p>
+        </div>
+      </details>
+      <details class="more">
+        <summary>Screenshots of the product</summary>
+        <div>
+          <p>I ran the product on my laptop with a stand-in AI that gives fixed replies. All the data in these screenshots is made up.</p>
+          <div class="hd-shots">
+            {shots.map((s) => (
+              <figure>
+                <img src={s.src} alt={s.alt} width="1600" height="1000" loading="lazy" decoding="async" />
+                <figcaption>{s.cap}</figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+      </details>
+      <details class="more">
+        <summary>What is missing</summary>
+        <div>
+          <ul class="hd-list">
+            <li>Voice and video. It is a text chat.</li>
+            <li>Team roles and single sign-on. A workspace has one kind of member, the owner.</li>
+            <li>Finding people to interview. You bring the people and send them the link.</li>
+            <li>Links to other tools. You get a CSV file and one webhook, a message sent to your server when a response comes in.</li>
+            <li>Questions across all responses. The first version reads at most 5,000 responses, newest first, and keeps no cache.</li>
+            <li>The evaluation is outside CI. A change can ship if I forget to run it.</li>
+          </ul>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <NextUp slug="heddly" />
+</Bench>

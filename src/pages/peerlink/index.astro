@@ -1,0 +1,136 @@
+---
+import Bench from '~/layouts/Bench.astro';
+import PageHero from '~/components/bench/PageHero.astro';
+import Beat from '~/components/bench/Beat.astro';
+import NextUp from '~/components/bench/NextUp.astro';
+import HeroScene from '~/components/peerlink/HeroScene.astro';
+import Parts from '~/components/peerlink/Parts.astro';
+import Demo from '~/components/peerlink/Demo';
+import Unplug from '~/components/peerlink/Unplug';
+import Recording from '~/components/peerlink/Recording';
+import recording from '~/components/peerlink/demo-run.json';
+import { item } from '~/data/bench';
+import '~/components/peerlink/peerlink.css';
+const b = item('peerlink');
+
+// Times come from the recording at build time.
+type Line = [number, string, string, number];
+const run = recording as unknown as { lines: Line[] };
+const at = (who: string, test: (s: string) => boolean) => run.lines.find((l) => l[1] === who && test(l[2]))?.[0] ?? 0;
+const started = at('script', (s) => s.startsWith('[4/4]'));
+const milestones = [
+  { t: at('script', (s) => s.startsWith('[4/4]')), label: 'device-a starts' },
+  { t: at('device-b', (s) => s.includes('state -> CONNECTED')), label: 'device-b connected' },
+  { t: at('device-a', (s) => s.includes('state -> CONNECTED')), label: 'device-a connected' },
+  { t: at('device-b', (s) => s.includes('recv 35 bytes')), label: 'message delivered' },
+];
+const delivered = (milestones[3].t - started).toFixed(2);
+const end = run.lines[run.lines.length - 1][0];
+---
+<Bench title={`${b.name} | Aayush Sharma`} description={b.ask} current="peerlink">
+  <PageHero slug="peerlink"><HeroScene /></PageHero>
+
+  <Beat title="Your devices talk through a building far away.">
+    <p>Each home has a router. It blocks calls from strangers. So most smart devices send their messages through a company's server. If that server stops, the devices stop talking.</p>
+    <div slot="show" class="pl-card">
+      <svg viewBox="0 0 360 230" role="img" aria-label="A server has stopped. The lines from two homes up to it are cut.">
+        <g transform="translate(5 6)" fill="var(--shadow)"><rect x="150" y="18" width="60" height="70" /><path d="M24 220V160h-8l52-44 52 44h-8v60Z" /><path d="M248 220V160h-8l52-44 52 44h-8v60Z" /></g>
+        <path class="o" d="M96 160V120Q96 100 116 100H150M264 160V120Q264 100 244 100H210" stroke-dasharray="2 8" />
+        <rect class="o" x="150" y="18" width="60" height="70" style="fill:var(--metal)" />
+        <g fill="var(--metal-3)"><rect x="160" y="30" width="12" height="9" /><rect x="176" y="30" width="12" height="9" /><rect x="192" y="30" width="10" height="9" /><rect x="160" y="47" width="12" height="9" /><rect x="176" y="47" width="12" height="9" /><rect x="192" y="47" width="10" height="9" /></g>
+        <path class="stop" d="M138 108l16 16m0-16-16 16M206 108l16 16m0-16-16 16" />
+        <path class="o" d="M24 220V160h-8l52-44 52 44h-8v60Z" style="fill:var(--paper)" />
+        <path class="o" d="M248 220V160h-8l52-44 52 44h-8v60Z" style="fill:var(--paper)" />
+        <rect class="o" x="82" y="176" width="24" height="44" style="fill:var(--metal-3)" /><rect class="o" x="254" y="176" width="24" height="44" style="fill:var(--metal-3)" />
+        <text class="pnote" x="222" y="40">the server</text><text class="pnote" x="222" y="62">stops</text>
+      </svg>
+    </div>
+  </Beat>
+
+  <Beat title="PeerLink introduces the two devices. Then it steps aside." flip>
+    <p>A small server gives each device the address of the other. Both devices call at the same moment. Each router sees an answer to its own call, and lets it in.</p>
+    <div slot="show" class="pl-card">
+      <svg viewBox="0 0 360 210" role="img" aria-label="Two homes with open doors face each other. A message leaves each door at the same moment.">
+        <g transform="translate(5 6)" fill="var(--shadow)"><path d="M10 200V110h-6l54-46 54 46h-6v90Z" /><path d="M248 200V110h-6l54-46 54 46h-6v90Z" /></g>
+        <path class="o" d="M10 200V110h-6l54-46 54 46h-6v90Z" style="fill:var(--paper)" />
+        <path class="o" d="M248 200V110h-6l54-46 54 46h-6v90Z" style="fill:var(--paper)" />
+        <rect class="o" x="76" y="140" width="26" height="60" style="fill:var(--board)" /><path class="o" d="M76 140l-8 6v58l8-4z" style="fill:var(--metal-3)" />
+        <rect class="o" x="258" y="140" width="26" height="60" style="fill:var(--board)" /><path class="o" d="M284 140l8 6v58l-8-4z" style="fill:var(--metal-3)" />
+        <path class="o" d="M108 176H252" stroke-dasharray="2 8" />
+        <g transform="translate(140 176)"><rect class="o" x="-16" y="-11" width="32" height="22" rx="2" style="fill:var(--paper)" /><path class="o" d="M-16-11 0 2 16-11" style="stroke-width:2" /></g>
+        <g transform="translate(220 176)"><rect class="o" x="-16" y="-11" width="32" height="22" rx="2" style="fill:var(--paper)" /><path class="o" d="M-16-11 0 2 16-11" style="stroke-width:2" /></g>
+        <text class="pnote" x="180" y="140" text-anchor="middle">at the same</text><text class="pnote" x="180" y="160" text-anchor="middle">moment</text>
+      </svg>
+    </div>
+  </Beat>
+
+  <section id="demo" class="wrap sect" aria-labelledby="demo-h">
+    <div class="pl-demo-head">
+      <h2 id="demo-h">Connect two homes.</h2>
+      <p class="small">The server and its messages run my Go code in your browser. The routers are simulated.</p>
+    </div>
+    <Demo client:visible={{ rootMargin: '900px' }} />
+  </section>
+
+  <section class="wrap sect pl-more" aria-labelledby="more-h">
+    <div class="pl-demo-head"><h2 id="more-h">One more thing. Unplug the server.</h2><p class="small">The plug stops my Go server in your browser. The routers are simulated.</p></div>
+    <Unplug client:visible={{ rootMargin: '900px' }} />
+  </section>
+
+  <section id="build" class="wrap sect pl-build" aria-labelledby="build-h">
+    <div class="pl-demo-head">
+      <h2 id="build-h">How I built it</h2>
+      <p class="lede">PeerLink runs on the ESP32, a small computer used in smart devices. The device code is C. The server is Go.</p>
+    </div>
+    <Parts />
+
+    <details class="more">
+      <summary>What is inside</summary>
+      <div>
+        <p>The device code runs on ESP-IDF 5.5, the toolkit for the ESP32. FreeRTOS, a small operating system, runs its tasks. libjuice, a small library, finds the path between the two devices.</p>
+        <p>The server is written in Go. coturn, a common open source server, tells each device its public address. It is also the relay.</p>
+        <p>The devices and the server use a protocol with 8 message types. I wrote it twice: in Go for the server, and in C for the device.</p>
+        <p>Each device has an identity: an Ed25519 key that stays on the device. Its device ID is a hash of that key.</p>
+        <p>An app uses four calls:</p>
+        <pre class="api" tabindex="0"><code>peerlink_init();
+peerlink_connect("device-b");
+peerlink_send(data, len);
+peerlink_receive(&amp;item, timeout_ms);</code></pre>
+      </div>
+    </details>
+    <details class="more">
+      <summary>How I tested it without hardware</summary>
+      <div>
+        <p>A simulator runs the unmodified device code on a laptop. It found three connection bugs before I used any hardware.</p>
+        <p>Each feature starts as a written test plan. There are 9 plans.</p>
+        <p>I recorded one run on 15 December 2026. The message arrived {delivered} seconds after device A started. Both devices ran on one laptop, so the message crossed no router.</p>
+        <Recording client:visible={{ rootMargin: '900px' }} milestones={milestones} end={end} />
+      </div>
+    </details>
+    <details class="more">
+      <summary>Small memory, fixed size</summary>
+      <div>
+        <p>Messages that arrive wait in a queue. The queue holds 16 messages of up to 512 bytes each.</p>
+        <p>The device sets this size once, when it starts. So its memory use does not grow.</p>
+        <figure class="pl-queue">
+          <ol aria-hidden="true">{Array.from({ length: 16 }, (_, i) => <li class={i < 5 ? 'full' : ''} />)}</ol>
+          <figcaption><p>16 places of 512 bytes. The grey places hold messages that wait for the app.</p></figcaption>
+        </figure>
+      </div>
+    </details>
+    <details class="more">
+      <summary>What is missing</summary>
+      <div>
+        <ul>
+          <li>A test with two boards on two different networks.</li>
+          <li>Encryption. Messages cross without it today.</li>
+          <li>Checks that a device is the device it claims to be.</li>
+          <li>More than two devices.</li>
+        </ul>
+        <p>The routers in the demo are a model. In that model, 5 of the 16 pairs of networks need the relay.</p>
+      </div>
+    </details>
+  </section>
+
+  <NextUp slug="peerlink" />
+</Bench>

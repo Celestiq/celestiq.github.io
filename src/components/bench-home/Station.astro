@@ -1,0 +1,28 @@
+---
+/** One stop on the bench: the object, its pencil note, and a paper card with the name, the question, one line and two links.
+    On a phone this is a plain section. On a wide screen the camera script moves the object into the world. */
+import type { Item } from '~/data/bench';
+import { url } from '~/lib/url';
+import Tethys from '~/components/objects/Tethys.astro';
+import PeerLink from '~/components/objects/PeerLink.astro';
+import Dpsgd from '~/components/objects/Dpsgd.astro';
+import Heddly from '~/components/objects/Heddly.astro';
+import Byteline from '~/components/objects/Byteline.astro';
+import Schemes from '~/components/objects/Schemes.astro';
+interface Props { b: Item; i: number; }
+const { b, i } = Astro.props;
+const Obj = { tethys: Tethys, peerlink: PeerLink, 'd-psgd': Dpsgd, heddly: Heddly, byteline: Byteline, schemes: Schemes }[b.slug]!;
+const note: Record<string, string> = { tethys: 'it waits for you', peerlink: 'two homes, one line', 'd-psgd': '100 small computers', heddly: 'it asks why', byteline: 'report in, video out', schemes: '3,148 cards' };
+---
+<section class:list={['station', { flip: i % 2 === 1 }]} id={b.slug} data-station={i + 1} aria-labelledby={`h-${b.slug}`}>
+  <div class="obj" data-obj data-go={i + 1} style={`--r:${['-2deg', '1.5deg', '-1deg', '2deg', '-1.5deg', '1deg'][i]}`}>
+    <Obj />
+    <p class="note" data-note>{note[b.slug]}</p>
+  </div>
+  <div class="card" data-card style={`--cr:${i % 2 ? '.7deg' : '-.6deg'}`}>
+    <span class="tape" style={`--r:${i % 2 ? '1.6deg' : '-2deg'}`}>{b.name}</span>
+    <h2 id={`h-${b.slug}`}>{b.ask}</h2>
+    <p>{b.line}</p>
+    <p class="go"><a class="btn" href={url(`/${b.slug}/`)}>{b.go}</a><a class="demo" href={url(`/${b.slug}/#demo`)}>Try the demo</a></p>
+  </div>
+</section>

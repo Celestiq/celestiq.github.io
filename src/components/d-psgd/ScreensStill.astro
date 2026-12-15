@@ -1,0 +1,32 @@
+---
+/** Without JavaScript: the end state of the hero, drawn once. 100 cabled screens, all showing the same cat. */
+import { picture, S, G, gridAdj } from './lib/picture';
+const cell = 40, dev = 32, gap = (cell - dev) / 2, bez = 3.5, px = (dev - 2 * bez) / S;
+let d = '';
+picture.forEach((v, p) => { if (v) d += `M${(bez + (p % S) * px).toFixed(2)},${(bez + Math.floor(p / S) * px).toFixed(2)}h${px.toFixed(2)}v${px.toFixed(2)}h-${px.toFixed(2)}z`; });
+const { edges } = gridAdj();
+const at = (i: number) => [(i % G) * cell + gap, Math.floor(i / G) * cell + gap];
+---
+<div class="still">
+  <svg viewBox={`0 0 ${G * cell} ${G * cell}`} role="img" aria-label="100 small screens, cabled to their neighbours. All of them show the same cat.">
+    <defs>
+      <g id="dp-still-screen">
+        <rect x="3" y="3" width={dev} height={dev} rx="4" class="sh" />
+        <rect width={dev} height={dev} rx="4" class="body" />
+        <rect x={bez} y={bez} width={dev - 2 * bez} height={dev - 2 * bez} class="glass" />
+        <path d={d} class="lit" />
+      </g>
+    </defs>
+    {edges.map(([a, b]) => { const [ax, ay] = at(a), [bx, by] = at(b); return <line x1={ax + dev / 2} y1={ay + dev / 2} x2={bx + dev / 2} y2={by + dev / 2} class="cable" />; })}
+    {Array.from({ length: G * G }, (_, i) => <use href="#dp-still-screen" x={at(i)[0]} y={at(i)[1]} />)}
+  </svg>
+  <p>Each one only talks to its neighbours.</p>
+</div>
+<style>
+  .still { position: absolute; inset: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: .8rem; padding: 12px; color: var(--mat-ink); }
+  svg { width: 100%; height: 100%; }
+  .sh { fill: var(--shadow); } .body { fill: var(--metal-3); stroke: var(--ink); stroke-width: 1.5; }
+  .glass { fill: var(--board); } .lit { fill: var(--tape); }
+  .cable { stroke: var(--wire-c); stroke-width: 3; }
+  p { font: 600 1.15rem var(--head); }
+</style>

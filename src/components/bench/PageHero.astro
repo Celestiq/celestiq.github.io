@@ -1,0 +1,31 @@
+---
+/** Every project opens here. The default slot is the animated object; it sits on a mat. On a phone the question comes first,
+    then the object, then the links, all inside the first screen and a half. */
+import { item } from '~/data/bench';
+interface Props { slug: string; }
+const b = item(Astro.props.slug);
+---
+<section class="hero wrap">
+  <div class="say">
+    <span class="tape">{b.name}</span>
+    <a class="jump" href="#demo">Try the demo</a>
+    <h1>{b.ask}</h1>
+    <p class="lede">{b.line}</p>
+    <p class="go"><a class="btn quiet" href="#demo">Try the demo</a><a class="btn text" href="#build">How I built it</a></p>
+  </div>
+  <div class="mat rig"><slot /></div>
+</section>
+<style>
+  .hero { display: grid; gap: 1.6rem; padding-block: 1.6rem 2.5rem; }
+  .say { display: grid; justify-items: start; gap: 1rem; }
+  h1 { font-size: clamp(2.15rem, 9vw, 3rem); }
+  .jump { display: none; }
+  .go { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; align-items: center; }
+  .rig { position: relative; min-height: min(430px, 64svh); overflow: hidden; }
+  @media (max-width: 899px) { .say { display: contents; } .tape { justify-self: start; } .rig { order: 3; margin-inline: calc(-1 * var(--gutter) + 8px); } .go { order: 4; } .lede { order: 2; } h1 { order: 1; } .tape { order: 0; } .hero { gap: 1rem; grid-template-columns: auto 1fr; } .hero > *, h1, .lede, .go { grid-column: 1 / -1; } .tape { grid-column: 1; align-self: center; } .jump { display: inline-flex; align-items: center; min-height: 44px; grid-column: 2; justify-self: end; order: 0; font-weight: 600; color: var(--tool-text); } }
+  @media (min-width: 900px) {
+    .hero { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; gap: clamp(2rem, 4vw, 4.5rem); min-height: calc(100svh - var(--nav)); padding-block: 2rem 3rem; }
+    h1 { font-size: clamp(2.6rem, 4.3vw, 4.4rem); } .say { gap: 1.4rem; }
+    .rig { min-height: min(640px, calc(100svh - var(--nav) - 5rem)); }
+  }
+</style>

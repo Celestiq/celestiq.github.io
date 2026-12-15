@@ -1,0 +1,32 @@
+---
+import Bench from '~/layouts/Bench.astro';
+import { bench } from '~/data/bench';
+import Opening from '~/components/bench-home/Opening.astro';
+import Station from '~/components/bench-home/Station.astro';
+import Writing from '~/components/bench-home/Writing.astro';
+import About from '~/components/bench-home/About.astro';
+import Lamp from '~/components/objects/Lamp.astro';
+import '~/components/bench-home/home.css';
+---
+<Bench title="Aayush Sharma: I take an idea and build the whole thing." description="I'm Aayush. I work on hardware, software and AI, alone or in a small team. These are things I built.">
+  <script is:inline slot="head">document.documentElement.classList.add('js');</script>
+  <div class="bench" data-bench>
+    <div class="stage" data-stage>
+      <div class="world" data-world>
+        <svg class="wcable" aria-hidden="true"><path class="o" /><path class="c" /></svg>
+        <div class="wlamp" aria-hidden="true"><Lamp /></div>
+      </div>
+      <div class="pool" data-pool aria-hidden="true"></div>
+      <Opening />
+      {bench.map((b, i) => <Station b={b} i={i} />)}
+    </div>
+    <svg class="cable" data-cable aria-hidden="true"><path class="o" /><path class="c" /></svg>
+  </div>
+  <Writing />
+  <About />
+</Bench>
+
+<script>
+  import { start } from '~/components/bench-home/home';
+  start();
+</script>

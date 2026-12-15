@@ -1,0 +1,163 @@
+@import '@fontsource-variable/hanken-grotesk/wght.css';
+@import '@fontsource-variable/familjen-grotesk/wght.css';
+@import '@fontsource-variable/shantell-sans/wght.css';
+@import '@fontsource-variable/martian-mono/wght.css';
+
+/* Day: overcast light on a concrete-topped bench. Night: the same bench with the lamp on.
+   --light is the lamp's reach; only dark mode uses it. Shadows fall down-right in both. */
+:root {
+  color-scheme: light;
+  --bench: #c9cfcf;        /* concrete top */
+  --bench-2: #bac2c2;      /* a worn patch, a drawer front */
+  --edge: #8d5f37;         /* plywood edge of the bench */
+  --edge-2: #b98350;
+  --mat: #17604f;          /* cutting mat: every demo happens on one */
+  --mat-2: #2a7664;        /* its grid lines */
+  --mat-ink: #eaf5ef;
+  --paper: #f7f8f5;        /* panels that hold text and controls */
+  --lit: #fdfcf6; --lit-2: #e8e6da; --lit-ink: #17201f; --lit-soft: #4b5553; --lit-ok: #17704f; --lit-stop: #b01b29; /* paper THINGS on a mat: cards, forms, reports. Lamp-lit at night. */
+  --paper-2: #e9ece8;
+  --ink: #17201f;
+  --ink-soft: #414d4b;
+  --pencil: #485351;
+  --tape: #ecd78f;         /* masking tape: names of things, and only names */
+  --tape-ink: #2b2410;
+  --tool: #ff5a1f;         /* tool-handle orange: the one thing to press */
+  --tool-ink: #1c0b03;
+  --tool-text: #932900;    /* orange as text on bench or paper */
+  --ok: #17704f; --stop: #c01f2e;
+  --metal: #9aa6a6; --metal-2: #dfe5e4; --metal-3: #66716f;
+  --board: #15302d; --wire-a: #c01f2e; --wire-b: #1d56a5; --wire-c: #e3a81d;
+  --shadow: rgb(23 32 31 / .26);
+  --rule: rgb(23 32 31 / .22);
+  --focus: #1d56a5;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bench: #1a2021; --bench-2: #222a2b; --edge: #4d341f; --edge-2: #6e4c2d;
+  --mat: #0f4338; --mat-2: #1e5a4c; --mat-ink: #e3f2ea;
+  --paper: #2a3233; --paper-2: #333d3e;
+  --lit: #ece3c8; --lit-2: #d3c8a8; --lit-ink: #1b1a14; --lit-soft: #544f3e; --lit-ok: #14603f; --lit-stop: #a31622;
+  --ink: #f1efe6; --ink-soft: #bdc5c1; --pencil: #a3aeaa;
+  --tape: #dcc47a; --tape-ink: #2b2410;
+  --tool: #ff6a30; --tool-ink: #1c0b03; --tool-text: #ff9467;
+  --ok: #58c196; --stop: #ff7a7f;
+  --metal: #7f8b8b; --metal-2: #b9c3c2; --metal-3: #4c5756;
+  --board: #0b1e1c; --wire-a: #e2545c; --wire-b: #5d97e6; --wire-c: #f0bd45;
+  --shadow: rgb(0 0 0 / .5);
+  --rule: rgb(241 239 230 / .2);
+  --focus: #8db8f5;
+}
+
+:root {
+  --head: 'Familjen Grotesk Variable', system-ui, sans-serif;
+  --body: 'Hanken Grotesk Variable', system-ui, sans-serif;
+  --hand: 'Shantell Sans Variable', 'Comic Sans MS', cursive;  /* tape and pencil notes only */
+  --mono: 'Martian Mono Variable', ui-monospace, monospace;    /* code and logs only */
+  --t-hero: clamp(2.7rem, 6.2vw, 6rem);
+  --t-1: clamp(2.1rem, 4.2vw, 3.9rem);
+  --t-2: clamp(1.5rem, 2.3vw, 2.1rem);
+  --t-lede: clamp(1.2rem, 1.6vw, 1.5rem);
+  --t-body: 1.125rem;
+  --t-small: 1rem;
+  --gutter: clamp(1.1rem, 4.5vw, 4.5rem);
+  --gap: clamp(4.5rem, 9vw, 8.5rem);
+  --ease: cubic-bezier(.2, .75, .15, 1);
+  --nav: 60px;
+}
+
+@view-transition { navigation: auto; }
+*, *::before, *::after { box-sizing: border-box; }
+html { overflow-x: clip; scroll-behavior: smooth; -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--nav) + 12px); background: var(--bench); }
+body { margin: 0; background: var(--bench); color: var(--ink); font-family: var(--body); font-size: var(--t-body); line-height: 1.55; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+h1, h2, h3, h4, p, ul, ol, dl, dd, figure, blockquote, pre { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+img, svg, canvas, video { display: block; max-width: 100%; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+h1, h2, h3 { font-family: var(--head); font-weight: 700; text-wrap: balance; }
+h1 { font-size: var(--t-hero); line-height: .98; letter-spacing: -.035em; }
+h2 { font-size: var(--t-1); line-height: 1.02; letter-spacing: -.03em; }
+h3 { font-size: var(--t-2); line-height: 1.15; letter-spacing: -.015em; }
+p { max-width: 56ch; text-wrap: pretty; }
+.lede { font-size: var(--t-lede); line-height: 1.4; max-width: 38ch; }
+.soft { color: var(--ink-soft); }
+.small { font-size: var(--t-small); }
+.mono, code, pre { font-family: var(--mono); font-size: .82rem; line-height: 1.65; letter-spacing: -.01em; }
+a { color: inherit; text-decoration-thickness: .08em; text-underline-offset: .2em; }
+a:hover { text-decoration-thickness: .16em; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+::selection { background: var(--tape); color: var(--tape-ink); }
+
+.wrap { width: 100%; max-width: 1360px; margin-inline: auto; padding-inline: var(--gutter); }
+.sect { padding-block: var(--gap); }
+
+/* The cutting mat. Anything a visitor can play with sits on one. */
+.mat {
+  background-color: var(--mat); color: var(--mat-ink);
+  background-image:
+    linear-gradient(var(--mat-2) 1px, transparent 1px), linear-gradient(90deg, var(--mat-2) 1px, transparent 1px);
+  background-size: 44px 44px; background-position: -1px -1px;
+  border-radius: 10px; box-shadow: 7px 9px 0 var(--shadow);
+}
+/* At night the lamp lights the middle of the mat. */
+:root[data-theme='dark'] .mat {
+  background-image: radial-gradient(ellipse 75% 70% at 50% 42%, rgb(255 214 140 / .24), transparent 72%),
+    linear-gradient(var(--mat-2) 1px, transparent 1px), linear-gradient(90deg, var(--mat-2) 1px, transparent 1px);
+  background-size: auto, 44px 44px, 44px 44px; background-position: 0 0, -1px -1px, -1px -1px;
+}
+/* Masking tape: torn ends, marker lettering, a slight angle set by --r. */
+.tape {
+  display: inline-block; padding: .28em .95em .32em; rotate: var(--r, -1.2deg);
+  background: var(--tape); color: var(--tape-ink); font-family: var(--hand); font-weight: 600; line-height: 1.2;
+  clip-path: polygon(0 6%, 1.5% 22%, 0 38%, 1.8% 55%, .2% 74%, 1.5% 100%, 98.4% 100%, 100% 82%, 98.3% 63%, 99.8% 44%, 98.5% 25%, 100% 0);
+}
+.note { font-family: var(--hand); color: var(--pencil); font-size: 1.05rem; line-height: 1.35; }
+.mat .note { color: var(--mat-ink); }
+
+/* One orange control per view: the thing to press next. It has depth because it is a physical button. */
+.btn {
+  --d: 5px; display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: .6em 1.35em;
+  border: 0; border-radius: 8px; background: var(--tool); color: var(--tool-ink); font-weight: 700; text-decoration: none;
+  box-shadow: 0 var(--d) 0 color-mix(in srgb, var(--tool) 62%, #000); translate: 0 0; transition: translate .12s, box-shadow .12s;
+}
+.btn:hover { translate: 0 1px; --d: 4px; }
+.btn:active { translate: 0 5px; --d: 0px; }
+.btn[disabled] { background: var(--paper-2); color: var(--ink-soft); box-shadow: none; cursor: default; }
+.btn.quiet { background: var(--paper); color: var(--ink); box-shadow: 0 var(--d) 0 color-mix(in srgb, var(--paper) 70%, #000); }
+.btn.text { background: none; color: inherit; box-shadow: none; padding-inline: .2em; text-decoration: underline; text-underline-offset: .25em; }
+
+details.more { border-top: 2px solid var(--rule); }
+details.more:last-of-type { border-bottom: 2px solid var(--rule); }
+details.more > summary { display: flex; justify-content: space-between; gap: 1rem; align-items: center; min-height: 64px; cursor: pointer; font-family: var(--head); font-size: 1.35rem; font-weight: 600; list-style: none; }
+details.more > summary::-webkit-details-marker { display: none; }
+details.more > summary::after { content: 'Open'; font: 600 1rem var(--body); color: var(--tool-text); }
+details.more[open] > summary::after { content: 'Close'; }
+details.more > div { padding-bottom: 2rem; }
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: absolute; left: 0; top: -100px; z-index: 100; background: var(--ink); color: var(--bench); padding: .8rem 1.2rem; }
+.skip:focus { top: 0; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+/* Guided demo (components/bench/Guide.tsx) */
+.guide { display: grid; overflow: hidden; }
+.guide-scene { position: relative; min-height: 300px; }
+.guide-bar { display: grid; gap: .9rem; padding: 1.1rem 1.1rem 1.4rem; background: var(--paper); color: var(--ink); border-top: 2px solid var(--ink); }
+.guide-say { font: 600 1.3rem/1.35 var(--head); max-width: 44ch; min-height: 2.7em; }
+.guide-go { display: flex; flex-wrap: wrap; gap: .8rem; }
+.guide-go .btn { flex: 1 1 auto; }
+.guide-dots { display: flex; gap: 8px; }
+.guide-dots li { width: 22px; height: 6px; border-radius: 3px; background: var(--rule); }
+.guide-dots .on { background: var(--ok); } .guide-dots .now { background: var(--tool); }
+@media (max-width: 899px) { .guide { margin-inline: calc(-1 * var(--gutter) + 8px); } }
+@media (min-width: 900px) {
+  .guide-scene { min-height: 460px; }
+  .guide-bar { grid-template-columns: 1fr auto; align-items: center; column-gap: 2rem; padding: 1.3rem 1.8rem 1.5rem; }
+  .guide-go { justify-content: flex-end; } .guide-go .btn { flex: 0 0 auto; } .guide-say { min-height: 1.35em; }
+  .guide-dots { grid-column: 1 / -1; }
+}
+button[aria-busy='true'] { opacity: .7; cursor: progress; }

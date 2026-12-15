@@ -1,0 +1,49 @@
+---
+/** Build: the steps from report to video, drawn as a row of small objects (a column on a phone). */
+const steps = [
+  { k: 'report', t: 'A report goes in.' },
+  { k: 'script', t: 'Agents write a script and plan the charts. Code checks each number.' },
+  { k: 'record', t: 'The author records one minute.' },
+  { k: 'charts', t: 'Agents draw the charts and make music.' },
+  { k: 'video', t: 'Code adds captions and cuts the video.' },
+];
+---
+<ol class="flow" aria-label="The steps from report to video">
+  {steps.map((s) => (
+    <li>
+      <svg viewBox="0 0 80 80" aria-hidden="true">
+        {s.k === 'report' && <g><rect class="sh" x="22" y="10" width="44" height="64" rx="2" /><rect class="pp" x="17" y="5" width="44" height="64" rx="2" />{[16, 24, 32, 40, 48, 56].map((y, i) => <rect class="ln" x="23" y={y} width={i % 3 === 2 ? 20 : 32} height="3" rx="1.5" />)}</g>}
+        {s.k === 'script' && <g><rect class="sh" x="16" y="16" width="54" height="50" rx="4" /><rect class="pp" x="11" y="11" width="54" height="50" rx="4" /><rect class="ln" x="18" y="21" width="40" height="3" rx="1.5" /><rect class="ln" x="18" y="29" width="32" height="3" rx="1.5" /><path class="ok" d="M20 46l7 7 13-15" /></g>}
+        {s.k === 'record' && <g><rect class="sh" x="28" y="9" width="32" height="64" rx="7" /><rect class="ph" x="23" y="4" width="32" height="64" rx="7" /><rect class="sc" x="27" y="10" width="24" height="52" rx="3" /><circle class="fc" cx="39" cy="30" r="7" /><path class="fc" d="M29 62c0-12 4-18 10-18s10 6 10 18z" /><circle class="rd" cx="32" cy="15" r="2.5" /></g>}
+        {s.k === 'charts' && <g><rect class="sh" x="12" y="20" width="44" height="40" rx="3" /><rect class="pp" x="7" y="15" width="44" height="40" rx="3" /><rect class="br" x="14" y="36" width="7" height="13" /><rect class="br" x="25" y="26" width="7" height="23" /><rect class="br" x="36" y="40" width="7" height="9" /><path class="nt" d="M62 58V34l10-3v22" /><ellipse class="nh" cx="58" cy="58" rx="5" ry="4" /><ellipse class="nh" cx="68" cy="54" rx="5" ry="4" /></g>}
+        {s.k === 'video' && <g><rect class="sh" x="28" y="9" width="32" height="64" rx="7" /><rect class="ph" x="23" y="4" width="32" height="64" rx="7" /><rect class="sc" x="27" y="10" width="24" height="52" rx="3" /><rect class="cp" x="30" y="16" width="18" height="4" rx="1" /><rect class="vb" x="31" y="40" width="5" height="16" /><rect class="vb" x="38" y="32" width="5" height="24" /><rect class="vb" x="45" y="45" width="2" height="11" /></g>}
+      </svg>
+      <p>{s.t}</p>
+    </li>
+  ))}
+</ol>
+<style>
+  .flow { display: grid; gap: 0; margin-block: 2rem 1.5rem; }
+  li { position: relative; display: grid; grid-template-columns: 72px 1fr; gap: 1rem; align-items: center; padding-block: .55rem; }
+  li + li::before { content: ''; position: absolute; left: 35px; top: -14px; height: 26px; border-left: 2.5px dashed var(--pencil); }
+  svg { width: 72px; height: 72px; }
+  p { font-size: 1.05rem; line-height: 1.4; max-width: 30ch; }
+  .sh { fill: var(--shadow); }
+  .pp { fill: var(--paper); stroke: var(--ink); stroke-width: 2.2; stroke-linejoin: round; }
+  .ln { fill: var(--pencil); opacity: .45; }
+  .ok { fill: none; stroke: var(--ok); stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+  .ph { fill: var(--metal-3); stroke: var(--ink); stroke-width: 2.2; }
+  .sc { fill: var(--board); }
+  .fc { fill: var(--metal-2); }
+  .rd { fill: var(--wire-a); }
+  .br { fill: var(--wire-b); }
+  .nt { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; }
+  .nh { fill: var(--ink); }
+  .cp, .vb { fill: var(--mat-ink); }
+  @media (min-width: 900px) {
+    .flow { grid-template-columns: repeat(5, 1fr); gap: 1.5rem; }
+    li { grid-template-columns: 1fr; justify-items: start; align-items: start; }
+    li + li::before { left: -1.3rem; top: 42px; width: 1.1rem; height: 0; border-left: 0; border-top: 2.5px dashed var(--pencil); }
+    svg { width: 88px; height: 88px; }
+  }
+</style>

@@ -1,0 +1,27 @@
+.dp-curves { display: grid; gap: 1.4rem; margin-block: 1.2rem; }
+.dp-curves .curve { display: grid; gap: .6rem; margin: 0; padding: .9rem 1rem 1rem; background: var(--paper); border-radius: 10px; box-shadow: 6px 7px 0 var(--shadow); }
+.dp-curves figcaption { display: flex; flex-wrap: wrap; gap: 0 .6rem; }
+.dp-curves figcaption span { color: var(--ink-soft); }
+.dp-curves .plot { min-width: 0; }
+.dp-curves svg { display: block; width: 100%; height: auto; overflow: visible; touch-action: pan-y; }
+.dp-curves .grid { stroke: var(--rule); stroke-width: 1; }
+.dp-curves .base { stroke: var(--ink-soft); stroke-width: 1.2; }
+.dp-curves .tk { fill: var(--ink-soft); font: 15px var(--body); }
+.dp-curves .lab { font: 700 17px var(--head); }
+.dp-curves .lab.ring { fill: var(--wire-a); }
+.dp-curves .ln { fill: none; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+.dp-curves .ln.ring { stroke: var(--wire-a); stroke-width: 2.6; }
+.dp-curves .ln.dynamic_ring { stroke: var(--wire-b); stroke-width: 2.6; }
+.dp-curves .ln.full { stroke: var(--ink); stroke-width: 2; }
+.dp-curves .ln.fixed_random { stroke: var(--pencil); }
+.dp-curves .ln.dynamic_random { stroke: var(--pencil); stroke-dasharray: 6 5; }
+.dp-curves .hair { stroke: var(--tool-text); stroke-width: 1.5; }
+.dp-curves .read { display: grid; gap: .1rem; margin: 0; font-size: 1rem; font-variant-numeric: tabular-nums; min-width: 15rem; }
+.dp-curves .read > div { display: flex; justify-content: space-between; gap: 1.2rem; }
+.dp-curves .read dd { margin: 0; font-weight: 700; }
+.dp-curves .read .when { color: var(--ink-soft); } .dp-curves .read .when dd { font-weight: 500; }
+.dp-curves .sw { display: inline-block; width: 18px; margin-right: .5rem; vertical-align: middle; border-top: 3px solid; }
+.dp-curves .sw.ring { border-color: var(--wire-a); } .dp-curves .sw.dynamic_ring { border-color: var(--wire-b); }
+.dp-curves .sw.full { border-color: var(--ink); } .dp-curves .sw.fixed_random { border-color: var(--pencil); border-top-width: 2px; }
+.dp-curves .sw.dynamic_random { border-color: var(--pencil); border-top: 2px dashed var(--pencil); }
+@media (min-width: 900px) { .dp-curves .curve { grid-template-columns: minmax(0, 1fr) auto; align-items: center; } .dp-curves figcaption { grid-column: 1 / -1; } }

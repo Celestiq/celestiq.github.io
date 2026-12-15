@@ -1,0 +1,82 @@
+---
+/** The hero: a message climbs to a server far away and back down. One button opens both doors at once. */
+import Scene from './Scene';
+import './peerlink.css';
+---
+<div class="pl-hero" data-pl-hero data-mode="cloud">
+  <Scene cls="" notes label="Two homes. A message leaves one home, climbs to a server far away, and comes down into the other home." />
+  <div class="pl-hero-go">
+    <button type="button" class="btn" data-go hidden>Go direct</button>
+  </div>
+  <p class="sr-only" aria-live="polite" data-say></p>
+</div>
+
+<script>
+  import { CLOUD_AB, ROUTES, rev, type Pt } from './geo';
+  import { fly, fadeTrail, lenOf, watch, type Flight } from './fly';
+
+  const root = document.querySelector<HTMLElement>('[data-pl-hero]')!;
+  const svg = root.querySelector<SVGSVGElement>('svg')!;
+  const env = svg.querySelector<SVGGElement>('[data-env]')!;
+  const trail = svg.querySelector<SVGPathElement>('[data-trail]')!;
+  const go = root.querySelector<HTMLButtonElement>('[data-go]')!;
+  const say = root.querySelector<HTMLElement>('[data-say]')!;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+  const upLen = lenOf(ROUTES.upA), inLen = lenOf(ROUTES.inServer);
+  const routes = {
+    cloud: { AB: CLOUD_AB, BA: rev(CLOUD_AB) as Pt[] },
+    direct: { AB: ROUTES.direct, BA: rev(ROUTES.direct) as Pt[] },
+  };
+  let mode: 'cloud' | 'direct' = 'cloud';
+  let flight: Flight = { cancelled: false };
+  let run = 0;
+
+  const led = (who: 'a' | 'b') => { svg.classList.add(`led-${who}`); setTimeout(() => svg.classList.remove(`led-${who}`), 700); };
+  const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+  async function loop(my: number) {
+    let ab = true;
+    while (my === run) {
+      const m = mode;
+      const pts = ab ? routes[m].AB : routes[m].BA;
+      await fly(svg, env, trail, pts, { hide: m === 'cloud' ? [upLen, upLen + inLen] : undefined, pause: 380, flight });
+      if (my !== run) return;
+      led(ab ? 'b' : 'a');
+      if (reduced.matches) return;
+      await sleep(m === 'cloud' ? 650 : 520);
+      fadeTrail(trail, 350);
+      env.style.opacity = '0';
+      await sleep(m === 'cloud' ? 450 : 260);
+      ab = !ab;
+    }
+  }
+  const start = () => { flight.cancelled = true; flight = { cancelled: false }; run++; loop(run); };
+
+  function set(m: 'cloud' | 'direct') {
+    mode = m;
+    root.dataset.mode = m;
+    flight.cancelled = true;
+    env.style.opacity = '0';
+    fadeTrail(trail, 200);
+    const c = svg.classList;
+    if (m === 'direct') {
+      c.add('a-open', 'b-open', 'knock');
+      setTimeout(() => c.remove('knock'), 700);
+      setTimeout(() => { if (mode === 'direct') c.add('link-on', 'cloud-dim'); }, 420);
+      go.textContent = 'Use the cloud again';
+      say.textContent = 'Both doors open at the same moment. Now each message crosses straight over.';
+      setTimeout(start, reduced.matches ? 0 : 650);
+    } else {
+      c.remove('a-open', 'b-open', 'link-on', 'cloud-dim');
+      go.textContent = 'Go direct';
+      say.textContent = 'The doors are shut again. Each message climbs to the server and back down.';
+      setTimeout(start, reduced.matches ? 0 : 500);
+    }
+  }
+
+  go.hidden = false;
+  go.addEventListener('click', () => set(mode === 'cloud' ? 'direct' : 'cloud'));
+  watch(svg);
+  start();
+</script>

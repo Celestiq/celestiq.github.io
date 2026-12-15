@@ -1,0 +1,176 @@
+---
+import Bench from '~/layouts/Bench.astro';
+import { url } from '~/lib/url';
+import { item as bySlug } from '~/data/bench';
+import { essays, aliases, projectLinks, fmtDate, SUBSTACK, FEED, type Essay } from '~/components/writing/essays';
+
+export async function getStaticPaths() {
+  const all = await essays();
+  const real = all.map((e, i) => ({
+    params: { slug: e.slug },
+    props: { e, newer: all[i - 1] ?? null, older: all[i + 1] ?? null, to: null },
+  }));
+  // Long slugs used elsewhere on the site resolve to the real Substack slug.
+  const alias = Object.entries(aliases)
+    .filter(([a, s]) => a !== s && all.some((e) => e.slug === s))
+    .map(([a, s]) => ({ params: { slug: a }, props: { e: all.find((x) => x.slug === s)!, newer: null, older: null, to: s } }));
+  return [...real, ...alias];
+}
+interface Props { e: Essay; newer: Essay | null; older: Essay | null; to: string | null }
+const { e, newer, older, to } = Astro.props;
+
+const toc = e.headings.length >= 4 && e.minutes >= 7;
+const link = projectLinks[e.slug];
+const proj = link && bySlug(link.project);
+const html = e.html.replace(/(src|href)="\/writing\//g, (_m, a) => `${a}="${url('/writing/')}`);
+const description = e.subtitle || e.opening.split(/\s+/).slice(0, 28).join(' ');
+---
+{to ? (
+  <html lang="en">
+    <head>
+      <meta charset="utf-8" />
+      <title>{e.title}</title>
+      <meta http-equiv="refresh" content={`0; url=${url(`/writing/${to}/`)}`} />
+      <link rel="canonical" href={e.url} />
+      <meta name="robots" content="noindex" />
+    </head>
+    <body><p><a href={url(`/writing/${to}/`)}>{e.title}</a></p></body>
+  </html>
+) : (
+<Bench title={`${e.title}: Aayush Sharma`} description={description} current="writing" canonical={e.url} image={e.cover?.src}>
+  <link slot="head" rel="alternate" type="application/rss+xml" title="The Civic Architect" href={FEED} />
+  <div class="progress" aria-hidden="true"><span></span></div>
+  <div class="stage">
+    <p class="back"><a href={url('/writing/')}>All essays</a></p>
+    <article class="sheet">
+      <header class="title">
+        <span class="tape">The Civic Architect</span>
+        <h1>{e.title}</h1>
+        {e.subtitle && <p class="sub">{e.subtitle}</p>}
+        <p class="meta"><time datetime={e.date.toISOString()}>{fmtDate(e.date)}</time><span>{e.minutes} min read</span><span>{e.words.toLocaleString('en-GB')} words</span></p>
+        {proj && <p class="with">Read with: <a href={url(`/${proj.slug}/`)}>{proj.name}</a></p>}
+      </header>
+
+      {toc && (
+        <details class="more toc">
+          <summary>Contents</summary>
+          <div><ol>{e.headings.map((h) => <li class={`d${h.depth}`}><a href={`#${h.id}`}>{h.text}</a></li>)}</ol></div>
+        </details>
+      )}
+
+      <div class="prose"><Fragment set:html={html} /></div>
+
+      <footer class="end">
+        <p>First published on Substack, {fmtDate(e.date)}. <a href={e.url}>Read it there</a> to comment or share.</p>
+        <p class="acts"><a href={`${SUBSTACK}subscribe`}>Subscribe to The Civic Architect</a><a href={FEED}>RSS feed</a></p>
+      </footer>
+    </article>
+
+    <nav class="more-essays" aria-label="More essays">
+      {newer && <a class="nx" href={url(`/writing/${newer.slug}/`)}><small>Newer essay</small><span>{newer.title}</span></a>}
+      {older && <a class="pv" href={url(`/writing/${older.slug}/`)}><small>Older essay</small><span>{older.title}</span></a>}
+    </nav>
+  </div>
+</Bench>
+)}
+
+<script>
+  // Reading progress.
+  const bar = document.querySelector<HTMLElement>('.progress span');
+  const prose = document.querySelector<HTMLElement>('.prose');
+  if (bar && prose) {
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const r = prose.getBoundingClientRect();
+      const p = Math.min(1, Math.max(0, (innerHeight * 0.3 - r.top) / Math.max(1, r.height - innerHeight * 0.3)));
+      bar.style.transform = `scaleX(${p})`;
+    };
+    addEventListener('scroll', () => { raf ||= requestAnimationFrame(update); }, { passive: true });
+    addEventListener('resize', update);
+    update();
+  }
+</script>
+
+<style>
+  .progress { position: fixed; top: var(--nav); left: 0; right: 0; height: 4px; z-index: 40; pointer-events: none; }
+  .progress span { display: block; height: 100%; background: var(--ink); transform: scaleX(0); transform-origin: left; }
+
+  /* The bench around the notebook. At night the lamp lights the page. */
+  .stage { padding: .4rem .45rem clamp(3rem, 8vw, 6rem); }
+  :global([data-theme='dark']) .stage { background: radial-gradient(ellipse 70% 38rem at 50% 14rem, rgb(255 190 110 / .15), transparent 70%); }
+  .back, .sheet, .more-essays { max-width: calc(56ch + 2 * clamp(1.05rem, 5.5vw, 4.5rem)); margin-inline: auto; }
+  .back a { display: inline-flex; align-items: center; min-height: 48px; padding-inline: .5rem; font-weight: 600; }
+
+  /* The page: paper, one hard shadow. Text size is set here so ch means the same in every child. */
+  .sheet { --pad: clamp(1.05rem, 5.5vw, 4.5rem); font-size: clamp(1.1875rem, 1.12rem + .2vw, 1.25rem); line-height: 1.65; background: var(--paper); border-radius: 10px; box-shadow: 7px 9px 0 var(--shadow); padding: clamp(1.4rem, 4vw, 3.4rem) var(--pad) clamp(1.6rem, 4vw, 3.2rem); }
+  :global([data-theme='dark']) .sheet { color: color-mix(in srgb, var(--ink) 92%, var(--paper)); }
+
+  .title { margin-bottom: 1.6rem; }
+  .tape { font-size: 1rem; --r: -1.4deg; margin-bottom: 1.1rem; }
+  h1 { font-size: clamp(2.05rem, 1.5rem + 2.6vw, 3.3rem); line-height: 1.06; letter-spacing: -.028em; overflow-wrap: break-word; }
+  .sub { margin-top: 1rem; font-size: 1.1em; line-height: 1.4; color: var(--ink-soft); max-width: none; }
+  .meta { margin-top: 1.1rem; display: flex; flex-wrap: wrap; gap: .1rem 1.3rem; font-size: var(--t-small); color: var(--ink-soft); font-variant-numeric: tabular-nums; max-width: none; }
+  .with { margin-top: .2rem; font-size: var(--t-small); max-width: none; }
+  .with a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; color: var(--tool-text); }
+
+  .toc { margin-bottom: 1.4rem; font-size: 1rem; }
+  .toc summary { font-size: 1.25rem; }
+  .toc ol { padding-bottom: .6rem; }
+  .toc li.d3 { padding-left: 1.1rem; }
+  .toc a { display: flex; align-items: center; min-height: 44px; padding-block: .25rem; line-height: 1.3; text-decoration: none; }
+  .toc a:hover { text-decoration: underline; }
+
+  /* The essay text. */
+  .prose > :global(*:first-child) { margin-top: 0; }
+  .prose :global(p) { max-width: none; margin-top: 1.1em; text-wrap: pretty; overflow-wrap: break-word; }
+  .prose :global(h2) { font-size: 1.55em; line-height: 1.12; letter-spacing: -.02em; margin-top: 1.7em; scroll-margin-top: 80px; }
+  .prose :global(h3) { font-size: 1.28em; margin-top: 1.5em; scroll-margin-top: 80px; }
+  .prose :global(h4) { font-family: var(--head); font-size: 1.1em; margin-top: 1.7em; }
+  .prose :global(h2 + p), .prose :global(h3 + p) { margin-top: .6em; }
+  .prose :global(a) { overflow-wrap: anywhere; color: var(--tool-text); text-decoration-thickness: .09em; }
+  .prose :global(strong) { font-weight: 700; }
+  .prose :global(ul), .prose :global(ol) { margin-top: 1.1em; padding-left: 1.4em; }
+  .prose :global(ul) { list-style: disc; } .prose :global(ol) { list-style: decimal; }
+  .prose :global(li) { margin-top: .45em; padding-left: .2em; }
+  .prose :global(li > p) { margin-top: 0; }
+  .prose :global(blockquote) { margin: 1.5em 0 0; padding: .9em 1.15em; background: var(--paper-2); border-radius: 6px; color: var(--ink-soft); }
+  .prose :global(blockquote > :first-child) { margin-top: 0; }
+  .prose :global(blockquote.pullquote) { background: none; padding: .3em 0; color: var(--ink); font-family: var(--head); font-size: 1.5em; font-weight: 600; line-height: 1.2; letter-spacing: -.015em; text-wrap: balance; }
+  .prose :global(aside.callout) { margin-top: 1.5em; padding: 1em 1.2em; border: 2px solid var(--ink); border-radius: 8px; background: var(--paper-2); box-shadow: 4px 5px 0 var(--shadow); }
+  .prose :global(aside.callout p:first-child) { margin-top: 0; }
+  .prose :global(p.pre) { white-space: pre-wrap; margin-top: 2em; font-family: var(--head); font-size: 1.3em; font-weight: 600; line-height: 1.25; }
+  .prose :global(hr) { border: 0; height: 2px; width: 4rem; background: var(--rule); margin: 2.4em 0 1.2em; }
+  .prose :global(figure) { margin: 1.9em 0 0; }
+  .prose :global(figure img) { width: 100%; height: auto; border-radius: 6px; outline: 1px solid var(--rule); outline-offset: -1px; background: var(--paper-2); }
+  :global([data-theme='dark']) .prose :global(figure img) { filter: brightness(.9) contrast(1.03); }
+  .prose :global(figcaption) { margin-top: .6em; font-size: var(--t-small); color: var(--ink-soft); line-height: 1.45; }
+  .prose :global(pre) { margin-top: 1.4em; padding: 1em 1.1em; background: var(--paper-2); border-radius: 6px; overflow-x: auto; tab-size: 2; }
+  .prose :global(:not(pre) > code) { padding: .1em .35em; background: var(--paper-2); border-radius: 4px; font-size: .8em; overflow-wrap: anywhere; }
+  .prose :global(.table) { overflow-x: auto; margin-top: 1.5em; }
+  .prose :global(table) { border-collapse: collapse; font-size: .9em; min-width: 100%; }
+  .prose :global(th), .prose :global(td) { text-align: left; padding: .5em .8em; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  .prose :global(th) { background: var(--paper-2); font-family: var(--head); }
+  .prose :global(sup.fn-ref) { line-height: 0; font-size: .7em; }
+  .prose :global(sup.fn-ref a) { display: inline-block; min-width: 44px; min-height: 44px; margin: -14px -10px; padding: 14px 10px; text-align: center; font-weight: 700; }
+  .prose :global(.footnotes) { margin-top: 2.6em; padding-top: 1.1em; border-top: 2px solid var(--rule); font-size: .9em; }
+  .prose :global(.footnotes h2) { font-size: 1.2rem; margin-top: 0; }
+  .prose :global(.footnotes li:target), .prose :global(sup.fn-ref a:target) { background: var(--tape); color: var(--tape-ink); }
+  .prose :global(.fn-back) { display: inline-flex; align-items: center; min-height: 44px; margin-left: .4em; font-size: var(--t-small); }
+
+  .end { margin-top: 2.6rem; padding-top: 1.2rem; border-top: 2px solid var(--rule); font-size: 1rem; line-height: 1.5; }
+  .end p { max-width: none; }
+  .end a { font-weight: 600; }
+  .acts { display: flex; flex-wrap: wrap; gap: 0 1.6rem; margin-top: .4rem; }
+  .acts a { display: inline-flex; align-items: center; min-height: 44px; }
+
+  .more-essays { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 2rem; }
+  .more-essays a { display: grid; gap: .3rem; align-content: start; padding: 1rem 1.15rem; min-height: 44px; background: var(--paper); border-radius: 10px; box-shadow: 5px 6px 0 var(--shadow); text-decoration: none; }
+  .more-essays a:hover span { text-decoration: underline; }
+  .more-essays small { font-size: var(--t-small); color: var(--ink-soft); }
+  .more-essays span { font-family: var(--head); font-size: 1.25rem; font-weight: 700; line-height: 1.15; letter-spacing: -.01em; text-wrap: balance; }
+  .more-essays .pv { grid-column: 2; } .more-essays .nx { grid-column: 1; }
+  @media (max-width: 640px) { .more-essays { grid-template-columns: 1fr; } .more-essays .pv, .more-essays .nx { grid-column: 1; } }
+  @media (min-width: 700px) { .stage { padding-inline: 1.5rem; } }
+  @media (prefers-reduced-motion: reduce) { .progress { display: none; } }
+</style>

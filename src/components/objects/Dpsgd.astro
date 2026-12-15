@@ -1,0 +1,54 @@
+---
+/** D-PSGD: a grid of tiny screens wired to their neighbours, each showing the same smile under its own noise.
+    Idle: round by round the noise clears, and all of them show the same clear picture together. Still pose: clear.
+    Drawn with patterns, so 100 screens cost a few elements. The mini (phone spread) is a 5 by 5 grid so it reads at 100px. */
+import './obj.css';
+interface Props { mini?: boolean; }
+const { mini = false } = Astro.props;
+const k = mini ? 2 : 1, N = mini ? 5 : 10;
+const W = 34 * k, H = 26 * k, G = 8 * k, TW = W + G, TH = H + G;
+const X0 = (480 - (N * TW - G)) / 2, Y0 = (400 - (N * TH - G)) / 2;
+const id = mini ? 'dpm' : 'dp';
+let seed = 7;
+const rnd = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
+const px = 3 * k;
+const sq = (x: number, y: number) => `M${x} ${y}h${px}v${px}h${-px}z`;
+// one tile: a screen, a wire to the right and a wire down, and the smile
+const face = [[10, 6, 4, 5], [20, 6, 4, 5], [7, 14, 3, 3], [10, 17, 3, 3], [13, 19, 3, 3], [17, 19, 3, 3], [21, 17, 3, 3], [24, 14, 3, 3]]
+  .map(([x, y, w, h]) => `M${x * k} ${y * k}h${w * k}v${h * k}h${-w * k}z`).join('');
+// noise: three layers with different repeat sizes, so neighbouring screens never look alike
+const layers = [[3, 2], [4, 3], [5, 2]].map(([cx, cy]) => {
+  let light = '', dark = '';
+  for (let a = 0; a < cx; a++) for (let b = 0; b < cy; b++) for (let n = 0; n < 6; n++) {
+    const d = sq(a * TW + 2 * k + Math.floor(rnd() * 10) * px, b * TH + 2 * k + Math.floor(rnd() * 7) * px);
+    if (rnd() < .55) light += d; else dark += d;
+  }
+  return { w: cx * TW, h: cy * TH, light, dark };
+});
+const area = { x: X0, y: Y0, width: N * TW - G, height: N * TH - G };
+---
+<svg class:list={['ob', 'ob-dpsgd', { mini }]} viewBox="0 0 480 400" aria-hidden={mini ? 'true' : undefined}
+  role={mini ? undefined : 'img'} aria-label={mini ? undefined : 'A grid of 100 tiny screens, each wired to its neighbours. Each screen starts noisy, and together they clear up to the same smile.'}>
+  <defs>
+    <pattern id={`${id}-s`} patternUnits="userSpaceOnUse" x={X0} y={Y0} width={TW} height={TH}>
+      <path d={`M${W} ${H / 2}h${G}M${W / 2} ${H}v${G}`} style="fill:none; stroke: var(--ink-soft); stroke-width: 2.4" />
+      <rect x="1" y="1" width={W - 2} height={H - 2} rx={k} style="fill: var(--mat); stroke: var(--ink); stroke-width: 2" />
+    </pattern>
+    <pattern id={`${id}-f`} patternUnits="userSpaceOnUse" x={X0} y={Y0} width={TW} height={TH}><path d={face} style="fill: var(--mat-ink)" /></pattern>
+    {layers.map((l, i) => <pattern id={`${id}-n${i}`} patternUnits="userSpaceOnUse" x={X0} y={Y0} width={l.w} height={l.h}><path d={l.light} style="fill: var(--mat-ink)" /><path d={l.dark} style="fill: var(--board)" /></pattern>)}
+  </defs>
+  <g class="sh"><rect class="k f-paper2" x={X0 - 16} y={Y0 - 16} width={area.width + 32} height={area.height + 32} rx="10" /></g>
+  <rect {...area} fill={`url(#${id}-s)`} />
+  <rect class="a face" {...area} fill={`url(#${id}-f)`} />
+  {layers.map((_, i) => <rect class:list={['a', 'nz', `n${i}`]} {...area} fill={`url(#${id}-n${i})`} />)}
+</svg>
+
+<style is:global>
+  .ob-dpsgd .nz { opacity: 0; }
+  .ob-dpsgd .n0 { animation: dp-n0 8s infinite; } .ob-dpsgd .n1 { animation: dp-n1 8s infinite; } .ob-dpsgd .n2 { animation: dp-n2 8s infinite; }
+  .ob-dpsgd .face { animation: dp-face 8s infinite; }
+  @keyframes dp-n0 { 0%, 22% { opacity: 1; } 32%, 88% { opacity: 0; } 94%, 100% { opacity: 1; } }
+  @keyframes dp-n1 { 0%, 32% { opacity: 1; } 42%, 88% { opacity: 0; } 94%, 100% { opacity: 1; } }
+  @keyframes dp-n2 { 0%, 42% { opacity: 1; } 52%, 88% { opacity: 0; } 94%, 100% { opacity: 1; } }
+  @keyframes dp-face { 0%, 22% { opacity: .35; } 32% { opacity: .55; } 42% { opacity: .78; } 52%, 88% { opacity: 1; } 94%, 100% { opacity: .35; } }
+</style>

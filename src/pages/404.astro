@@ -1,0 +1,36 @@
+---
+import Bench from '~/layouts/Bench.astro';
+import Lamp from '~/components/objects/Lamp.astro';
+import { url } from '~/lib/url';
+---
+<Bench title="Not found: Aayush Sharma" description="There is no page at this address.">
+  <script is:inline slot="head">document.documentElement.classList.add('js');</script>
+  <section class="nf wrap">
+    <div class="spot" aria-hidden="true">
+      <svg viewBox="0 0 400 300" class="gap">
+        <rect x="70" y="60" width="260" height="180" rx="14" />
+      </svg>
+      <p class="note">something was here</p>
+      <div class="lamp"><Lamp /></div>
+    </div>
+    <div class="say">
+      <span class="tape">404</span>
+      <h1>Nothing lies on this part of the bench.</h1>
+      <p class="lede">The link may be old, or it may have a typo.</p>
+      <p><a class="btn" href={url('/')}>Back to the bench</a></p>
+    </div>
+  </section>
+</Bench>
+<style>
+  .nf { display: grid; gap: 1.5rem; align-items: center; min-height: calc(100svh - var(--nav)); padding-block: 2rem 3rem; }
+  .spot { position: relative; max-width: 460px; width: 100%; justify-self: center; }
+  .gap rect { fill: none; stroke: var(--pencil); stroke-width: 3; stroke-dasharray: 10 9; stroke-linecap: round; }
+  .note { position: absolute; left: 22%; top: 44%; rotate: -4deg; }
+  .lamp { position: absolute; width: 42%; right: -6%; top: -12%; rotate: 20deg; pointer-events: none; }
+  :global([data-theme='dark']) .spot::before { content: ''; position: absolute; inset: -10%; z-index: -1;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--tape) 16%, transparent), transparent); }
+  .say { display: grid; justify-items: start; gap: 1.1rem; }
+  .tape { font-size: 1.4rem; --r: -3deg; }
+  h1 { font-size: clamp(2.3rem, 7vw, 4.6rem); max-width: 14ch; }
+  @media (min-width: 900px) { .nf { grid-template-columns: 1fr 1fr; gap: 4rem; } .spot { order: 2; } }
+</style>

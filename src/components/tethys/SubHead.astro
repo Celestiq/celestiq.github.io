@@ -1,0 +1,16 @@
+---
+/** The opening of a Tethys sub-page: the question, one line, and the way back. */
+import { url } from '~/lib/url';
+interface Props { ask: string; line: string; }
+const { ask, line } = Astro.props;
+---
+<header class="sh wrap">
+  <a class="tape sh-back" href={url('/tethys/')}>Tethys</a>
+  <h1>{ask}</h1>
+  <p class="lede">{line}</p>
+</header>
+<style>
+  .sh { display: grid; justify-items: start; gap: 1rem; padding-block: 1.8rem 1.6rem; }
+  .sh-back { text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
+  h1 { font-size: clamp(2.15rem, 6vw, 4.2rem); max-width: 18ch; }
+</style>

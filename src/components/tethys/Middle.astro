@@ -1,0 +1,64 @@
+---
+/** The answer, drawn: the AI on one side, the machine on the other, and you with Tethys in between. */
+---
+<figure class="mid" aria-label="The AI on the left, the machine on the right. Between them sit Tethys with your file, and you with your phone.">
+  <div class="mid-box">
+    <svg viewBox="0 0 360 230" aria-hidden="true">
+      <path d="M92 74 C 120 74, 126 92, 146 96" class="mid-line" />
+      <path d="M232 104 C 256 106, 262 128, 282 134" class="mid-line" />
+      <path d="M186 126 V 150" class="mid-line" />
+      <!-- the AI -->
+      <path d="M18 42 h70 a10 10 0 0 1 10 10 v30 a10 10 0 0 1 -10 10 h-36 l-14 14 v-14 h-20 a10 10 0 0 1 -10 -10 v-30 a10 10 0 0 1 10 -10z" class="tx-sh" transform="translate(4 5)" />
+      <path d="M18 42 h70 a10 10 0 0 1 10 10 v30 a10 10 0 0 1 -10 10 h-36 l-14 14 v-14 h-20 a10 10 0 0 1 -10 -10 v-30 a10 10 0 0 1 10 -10z" class="mid-paper" />
+      <circle cx="38" cy="67" r="4.5" class="mid-dot" /><circle cx="53" cy="67" r="4.5" class="mid-dot" /><circle cx="68" cy="67" r="4.5" class="mid-dot" />
+      <!-- Tethys: the board with your file on it -->
+      <rect x="150" y="82" width="86" height="44" rx="5" class="tx-sh" transform="translate(4 5)" />
+      <rect x="150" y="82" width="86" height="44" rx="5" class="mid-board" />
+      {Array.from({ length: 8 }, (_, i) => <><rect x={156 + i * 10} y="85" width="4" height="4" class="mid-pin" /><rect x={156 + i * 10} y="119" width="4" height="4" class="mid-pin" /></>)}
+      <rect x="206" y="92" width="24" height="24" rx="2" class="mid-module" />
+      <g transform="rotate(-6 176 70)">
+        <rect x="156" y="36" width="44" height="58" rx="2" class="tx-sh" transform="translate(3 4)" />
+        <rect x="156" y="36" width="44" height="58" rx="2" class="mid-paper" />
+        <path d="M164 48 h28 M164 58 h20 M164 68 h26 M164 78 h16" class="mid-text" />
+      </g>
+      <!-- you -->
+      <rect x="166" y="152" width="40" height="70" rx="8" class="tx-sh" transform="translate(4 5)" />
+      <rect x="166" y="152" width="40" height="70" rx="8" class="mid-phone" />
+      <rect x="171" y="160" width="30" height="50" rx="3" class="mid-screen" />
+      <rect x="176" y="190" width="20" height="10" rx="3" class="mid-yes" />
+      <!-- the machine -->
+      <rect x="282" y="122" width="52" height="26" rx="4" class="tx-sh" transform="translate(4 5)" />
+      <rect x="282" y="122" width="52" height="26" rx="4" class="mid-servo" />
+      <g transform="rotate(-38 296 135)">
+        <rect x="290" y="129" width="66" height="12" rx="6" class="tx-sh" transform="translate(3 4)" />
+        <rect x="290" y="129" width="66" height="12" rx="6" class="mid-stick" />
+      </g>
+      <circle cx="296" cy="135" r="7" class="mid-paper" />
+    </svg>
+    <figcaption>
+      <span style="left:2%;top:52%">The AI</span>
+      <span style="left:36%;top:2%">Tethys and your file</span>
+      <span style="left:61%;top:80%">You</span>
+      <span style="right:0;top:70%">Your machine</span>
+    </figcaption>
+  </div>
+</figure>
+<style>
+  .mid { background: var(--paper); border-radius: 10px; box-shadow: 7px 9px 0 var(--shadow); padding: 1rem; }
+  .mid-box { position: relative; }
+  svg { width: 100%; height: auto; }
+  svg * { stroke-linejoin: round; stroke-linecap: round; }
+  .mid-line { fill: none; stroke: var(--pencil); stroke-width: 2.5; stroke-dasharray: 2 7; }
+  .mid-paper { fill: var(--paper); stroke: var(--ink); stroke-width: 2.5; }
+  .mid-dot { fill: var(--ink); }
+  .mid-board { fill: var(--board); stroke: var(--ink); stroke-width: 2.5; }
+  .mid-pin { fill: var(--metal-2); }
+  .mid-module { fill: var(--metal-2); stroke: var(--ink); stroke-width: 2; }
+  .mid-text { stroke: var(--pencil); stroke-width: 3; }
+  .mid-phone { fill: var(--ink); stroke: var(--ink); stroke-width: 2.5; }
+  .mid-screen { fill: var(--paper-2); }
+  .mid-yes { fill: var(--tool); }
+  .mid-servo { fill: var(--wire-b); stroke: var(--ink); stroke-width: 2.5; }
+  .mid-stick { fill: var(--edge-2); stroke: var(--ink); stroke-width: 2.5; }
+  figcaption span { position: absolute; font: 600 1rem/1.2 var(--body); color: var(--ink); white-space: nowrap; }
+</style>

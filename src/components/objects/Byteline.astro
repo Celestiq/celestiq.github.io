@@ -1,0 +1,55 @@
+---
+/** Byteline: a long report page runs under a phone. The phone plays a short chart video: 34%.
+    Idle: the video plays, the bars grow, and a check line runs from the phone's number back to the report. */
+import './obj.css';
+interface Props { mini?: boolean; }
+const { mini = false } = Astro.props;
+// report text lines: [y, width]
+const lines = [[92, 150], [106, 138], [120, 156], [134, 96], [162, 150], [176, 144], [190, 120], [232, 150], [246, 132], [260, 152], [274, 88], [302, 146], [316, 150], [330, 110], [358, 140]];
+---
+<svg class:list={['ob', 'ob-byteline', { mini }]} viewBox="0 0 480 400" aria-hidden={mini ? 'true' : undefined}
+  role={mini ? undefined : 'img'} aria-label={mini ? undefined : 'A long report page runs under a phone. The phone plays a chart that says 34%. A check line joins the number on the phone to the same number in the report.'}>
+  <!-- the report: long, it runs off under the phone -->
+  <g transform="rotate(-14 150 200)">
+    <g class="sh"><path class="k f-lit" d="M44 14 H238 V380 H44 Z" /></g>
+    <rect class="f-litink" x="66" y="36" width="128" height="13" rx="3" />
+    <rect x="66" y="58" width="92" height="7" rx="3" style="fill: var(--lit-soft); opacity:.6" />
+    <path d="M66 76 H216" style="stroke: var(--lit-soft); stroke-opacity: .35; stroke-width: 2" />
+    {lines.map(([y, w]) => <rect x="66" y={y} width={w} height="6" rx="3" style="fill: var(--lit-soft); opacity: .4" />)}
+    <rect x="62" y="203" width="112" height="22" rx="2" style="fill: var(--tape); opacity: .9" />
+    <text x="66" y="220" style="font: 700 17px var(--body); fill: var(--tape-ink)">34 percent</text>
+  </g>
+
+  <!-- the check: a line from the phone's number back to the report -->
+  <path class="a chk" pathLength="100" d="M282 164 C 248 168 222 190 188 204" style="fill:none; stroke: var(--ok); stroke-width: 3.5; stroke-dasharray: 100; stroke-linecap: round" />
+  <g class="a tick"><circle class="kt f-ok" cx="186" cy="205" r="11" /><path d="M180 205 l4 5 l8 -10" style="fill:none; stroke: var(--paper); stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round" /></g>
+
+  <!-- the phone -->
+  <g class="sh"><rect class="k f-board" x="248" y="40" width="172" height="336" rx="26" /></g>
+  <rect class="kt f-paper" x="260" y="62" width="148" height="292" rx="12" />
+  <rect class="f-metal3" x="312" y="48" width="44" height="6" rx="3" />
+  <rect class="f-ink" x="274" y="82" width="84" height="9" rx="3" />
+  <text class="a num" x="278" y="176" style="font: 800 50px var(--head); fill: var(--ink); letter-spacing: -.04em">34%</text>
+  <path d="M274 306 H394" style="stroke: var(--ink); stroke-width: 2.4" />
+  <rect class="a b1 kt f-metal" x="282" y="252" width="26" height="54" />
+  <rect class="a b2 kt f-tool" x="321" y="206" width="26" height="100" />
+  <rect class="a b3 kt f-metal" x="360" y="238" width="26" height="68" />
+  <rect x="274" y="330" width="120" height="6" rx="3" style="fill: var(--rule)" />
+  <rect class="a prog" x="274" y="330" width="120" height="6" rx="3" style="fill: var(--ink-soft)" />
+</svg>
+
+<style is:global>
+  .ob-byteline .b1, .ob-byteline .b2, .ob-byteline .b3 { transform-box: fill-box; transform-origin: 50% 100%; }
+  .ob-byteline .b1 { animation: by-b1 7s infinite; } .b2 { animation: by-b2 7s infinite; } .b3 { animation: by-b3 7s infinite; }
+  .ob-byteline .num { animation: by-num 7s infinite; }
+  .ob-byteline .prog { transform-box: fill-box; transform-origin: 0 50%; animation: by-prog 7s infinite linear; }
+  .ob-byteline .chk { stroke-dashoffset: 0; animation: by-chk 7s infinite; }
+  .ob-byteline .tick { transform-box: fill-box; transform-origin: 50% 50%; animation: by-tick 7s infinite; }
+  @keyframes by-b1 { 0%, 6% { transform: scaleY(0); } 16%, 94% { transform: scaleY(1); } 100% { transform: scaleY(0); } }
+  @keyframes by-b2 { 0%, 12% { transform: scaleY(0); } 24%, 94% { transform: scaleY(1); } 100% { transform: scaleY(0); } }
+  @keyframes by-b3 { 0%, 18% { transform: scaleY(0); } 28%, 94% { transform: scaleY(1); } 100% { transform: scaleY(0); } }
+  @keyframes by-num { 0%, 24% { opacity: 0; } 30%, 94% { opacity: 1; } 100% { opacity: 0; } }
+  @keyframes by-prog { 0% { transform: scaleX(0); } 90%, 100% { transform: scaleX(1); } }
+  @keyframes by-chk { 0%, 36% { stroke-dashoffset: 100; } 50%, 92% { stroke-dashoffset: 0; } 97%, 100% { stroke-dashoffset: 100; } }
+  @keyframes by-tick { 0%, 49% { transform: scale(0); } 54% { transform: scale(1.2); } 57%, 92% { transform: scale(1); } 97%, 100% { transform: scale(0); } }
+</style>

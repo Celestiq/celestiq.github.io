@@ -1,0 +1,30 @@
+---
+/** The opening shot: the headline and the six objects lying on the bench. Each object is a link to its stop. */
+import { bench } from '~/data/bench';
+import Tethys from '~/components/objects/Tethys.astro';
+import PeerLink from '~/components/objects/PeerLink.astro';
+import Dpsgd from '~/components/objects/Dpsgd.astro';
+import Heddly from '~/components/objects/Heddly.astro';
+import Byteline from '~/components/objects/Byteline.astro';
+import Schemes from '~/components/objects/Schemes.astro';
+import Lamp from '~/components/objects/Lamp.astro';
+const objs = [Tethys, PeerLink, Dpsgd, Heddly, Byteline, Schemes];
+// the bench path snakes: top row left to right, bottom row right to left
+const place = [[1, 1], [2, 1], [3, 1], [3, 2], [2, 2], [1, 2]];
+const tilt = ['-3deg', '2deg', '-1.5deg', '2.5deg', '-2deg', '1.5deg'];
+---
+<header class="opening" data-open>
+  <div class="head">
+    <h1>I take an idea and build the whole thing.</h1>
+    <p class="lede">I'm Aayush. I work on hardware, software and AI, alone or in a small team.</p>
+    <p class="soft quiet">By day, I test AI agents at Turing. These are things I built.</p>
+    <p class="go"><a class="btn" href="#tethys" data-to="1">See what I built</a><a class="me" href="#about">About me</a></p>
+  </div>
+  <ul class="spread" aria-label="The six projects">
+    {bench.map((b, i) => {
+      const O = objs[i];
+      return <li style={`grid-column:${place[i][0]}; grid-row:${place[i][1]}; --r:${tilt[i]}`}><a href={`#${b.slug}`} data-to={i + 1}><O mini /><span class="sr-only">{b.name}</span></a></li>;
+    })}
+  </ul>
+  <div class="olamp" aria-hidden="true"><Lamp mini /></div>
+</header>

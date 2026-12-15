@@ -1,0 +1,51 @@
+---
+/** How I built it: one turn, drawn as three things on the bench. The AI reads, code decides, the AI asks. */
+---
+<figure class="turn" aria-label="One turn of the interview, in three steps">
+  <ol>
+    <li>
+      <span class="tape" style="--r:-1.5deg">AI reads</span>
+      <svg viewBox="0 0 180 130" aria-hidden="true">
+        <rect class="sh" x="22" y="14" width="120" height="104" rx="3" />
+        <rect class="pp" x="16" y="8" width="120" height="104" rx="3" />
+        <rect class="ln" x="30" y="24" width="70" height="7" rx="3" />
+        <rect class="ln" x="52" y="42" width="72" height="7" rx="3" />
+        <rect class="mk" x="27" y="58" width="96" height="13" rx="2" />
+        <rect class="ln" x="30" y="61" width="88" height="7" rx="3" />
+        <rect class="ln" x="30" y="80" width="60" height="7" rx="3" />
+        <path class="hd" d="M131 99l26 22" />
+        <circle class="gl" cx="114" cy="83" r="24" />
+      </svg>
+      <p>An AI model reads the answer. It marks the words that answer each goal.</p>
+    </li>
+    <li>
+      <span class="tape" style="--r:1.2deg">Code decides</span>
+      <svg viewBox="0 0 180 130" aria-hidden="true">
+        <rect class="sh" x="36" y="12" width="118" height="110" rx="3" />
+        <rect class="pp" x="30" y="6" width="118" height="110" rx="3" />
+        <g class="rows">
+          <rect class="bx" x="42" y="16" width="11" height="11" rx="1.5" /><rect class="ln" x="60" y="18" width="70" height="7" rx="3" />
+          <rect class="bx on" x="42" y="32" width="11" height="11" rx="1.5" /><rect class="ln dk" x="60" y="34" width="78" height="7" rx="3" />
+          <rect class="bx" x="42" y="48" width="11" height="11" rx="1.5" /><rect class="ln" x="60" y="50" width="58" height="7" rx="3" />
+          <rect class="bx" x="42" y="64" width="11" height="11" rx="1.5" /><rect class="ln" x="60" y="66" width="66" height="7" rx="3" />
+          <rect class="bx" x="42" y="80" width="11" height="11" rx="1.5" /><rect class="ln" x="60" y="82" width="50" height="7" rx="3" />
+          <rect class="bx" x="42" y="96" width="11" height="11" rx="1.5" /><rect class="ln" x="60" y="98" width="72" height="7" rx="3" />
+        </g>
+        <path class="tk" d="M43.5 37.5l3.5 4 7-10" />
+      </svg>
+      <p>Ordinary code picks one move from six fixed rules. This step has no AI in it.</p>
+    </li>
+    <li>
+      <span class="tape" style="--r:-1deg">AI asks</span>
+      <svg viewBox="0 0 180 130" aria-hidden="true">
+        <path class="sh" d="M30 22h118a4 4 0 0 1 4 4v62a4 4 0 0 1-4 4H70l-22 20v-20H30a4 4 0 0 1-4-4V26a4 4 0 0 1 4-4z" />
+        <path class="pp" d="M24 16h118a4 4 0 0 1 4 4v62a4 4 0 0 1-4 4H64l-22 20v-20H24a4 4 0 0 1-4-4V20a4 4 0 0 1 4-4z" />
+        <rect class="ln dk" x="36" y="34" width="84" height="8" rx="3" />
+        <rect class="ln dk" x="36" y="52" width="64" height="8" rx="3" />
+        <text class="qm" x="120" y="74">?</text>
+      </svg>
+      <p>A second AI call writes the question for that move.</p>
+    </li>
+  </ol>
+  <figcaption class="note">then the person answers, and it starts again</figcaption>
+</figure>

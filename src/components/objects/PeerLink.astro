@@ -1,0 +1,60 @@
+---
+/** PeerLink: two small boards inside two house outlines drawn on the bench. A faint cloud sits far off.
+    Idle: a message pulse crosses straight from one board to the other, and back. */
+import './obj.css';
+interface Props { mini?: boolean; }
+const { mini = false } = Astro.props;
+const house = (dx: number) => `M${34 + dx} 200 L${122 + dx} 120 L${210 + dx} 200 V356 H${34 + dx} Z`;
+const pins = Array.from({ length: 9 }, (_, i) => i * 10);
+const boards = [{ x: 74 }, { x: 310 }];
+---
+<svg class:list={['ob', 'ob-peerlink', { mini }]} viewBox="0 0 480 400" aria-hidden={mini ? 'true' : undefined}
+  role={mini ? undefined : 'img'} aria-label={mini ? undefined : 'Two small boards in two houses. A message goes straight from one to the other. A cloud server sits far away, unused.'}>
+  <!-- the cloud, far off and unused -->
+  <g style="opacity:.6">
+    <path class="pn" style="stroke-dasharray: 2 9" d="M126 118 C 140 90 160 84 186 88 M354 118 C 340 90 320 84 294 88" />
+    <path class="pn" style="stroke-dasharray: 9 8" d="M196 98 a20 20 0 0 1 8 -34 a28 28 0 0 1 52 -12 a22 22 0 0 1 30 22 a17 17 0 0 1 -4 32 z" />
+  </g>
+
+  <!-- two homes, drawn in pencil on the bench -->
+  <path class="f-lit2" d={house(0)} /><path class="f-lit2" d={house(236)} />
+  <path class="pn" style="stroke-width:3.4; stroke: var(--lit-soft)" d={house(0)} /><path class="pn" style="stroke-width:3.4; stroke: var(--lit-soft)" d={house(236)} />
+  <path class="pn" style="stroke: var(--lit-soft)" d="M110 356 v-34 h24 v34 M346 356 v-34 h24 v34" />
+
+  <!-- the direct line, through both walls -->
+  <path d="M168 262 H312" style="fill:none; stroke: var(--ink); stroke-width: 3.4; stroke-dasharray: 1 9; stroke-linecap: round" />
+
+  {boards.map(({ x }) => (
+    <g>
+      <g class="sh"><rect class="k f-board" x={x} y="230" width="96" height="62" rx="5" /></g>
+      <rect class="f-metal3" x={x + 4} y="233" width="88" height="9" rx="2" />
+      <rect class="f-metal3" x={x + 4} y="280" width="88" height="9" rx="2" />
+      {!mini && pins.map((p) => <><circle class="f-metal2" cx={x + 8 + p} cy="237.5" r="1.9" /><circle class="f-metal2" cx={x + 8 + p} cy="284.5" r="1.9" /></>)}
+      <rect class="kt f-metal2" x={x + 18} y="248" width="40" height="26" rx="2" />
+      <path d={`M${x + 64} 250 h18 v5 h-18 v5 h18 v5 h-18 v5 h18`} style="fill:none; stroke: var(--wire-c); stroke-width: 2.4; stroke-linejoin: round" />
+      <rect class="kt f-metal" x={x - 9} y="252" width="13" height="18" rx="2" />
+    </g>
+  ))}
+  <circle class="a la kt f-ok" cx="164" cy="246" r="5" />
+  <circle class="a lb kt f-ok" cx="316" cy="246" r="5" />
+
+  <!-- the message -->
+  <g class="a msg">
+    <circle cx="176" cy="262" r="15" style="fill: var(--wire-c); opacity: .3" />
+    <g class="sh2"><rect class="k f-lit" x="164" y="253" width="24" height="18" rx="2" /></g>
+    <path class="kl nf" d="M165 255 l11 8 l11 -8" />
+  </g>
+</svg>
+
+<style is:global>
+  .ob-peerlink .msg { animation: pl-msg 5s infinite; transform: translateX(64px); }
+  .ob-peerlink .la, .ob-peerlink .lb { opacity: .3; }
+  .ob-peerlink .la { animation: pl-la 5s infinite; } .lb { animation: pl-lb 5s infinite; }
+  @keyframes pl-msg {
+    0%, 8% { transform: translateX(0); animation-timing-function: cubic-bezier(.45, 0, .25, 1); }
+    38%, 56% { transform: translateX(128px); animation-timing-function: cubic-bezier(.45, 0, .25, 1); }
+    86%, 100% { transform: translateX(0); }
+  }
+  @keyframes pl-la { 0%, 2% { opacity: 1; } 10%, 84% { opacity: .3; } 90%, 100% { opacity: 1; } }
+  @keyframes pl-lb { 0%, 36% { opacity: .3; } 40%, 50% { opacity: 1; } 58%, 100% { opacity: .3; } }
+</style>

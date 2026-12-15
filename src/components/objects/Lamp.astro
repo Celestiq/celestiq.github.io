@@ -1,0 +1,39 @@
+---
+/** The desk lamp, from above: a heavy base, two arms with springs, an orange shade. In dark mode the bulb is lit.
+    Its light on the bench is drawn by the page (the pool), so it can follow the object in focus. */
+import './obj.css';
+interface Props { mini?: boolean; }
+const { mini = false } = Astro.props;
+const spring = (x0: number, y0: number, x1: number, y1: number, n = 10) => {
+  const dx = (x1 - x0) / n, dy = (y1 - y0) / n, len = Math.hypot(dx, dy), nx = (-dy / len) * 5, ny = (dx / len) * 5;
+  let d = `M${x0} ${y0}`;
+  for (let i = 1; i <= n; i++) d += ` L${(x0 + dx * i + (i % 2 ? nx : -nx)).toFixed(1)} ${(y0 + dy * i + (i % 2 ? ny : -ny)).toFixed(1)}`;
+  return d;
+};
+---
+<svg class:list={['ob', 'ob-lamp', { mini }]} viewBox="0 0 320 320" aria-hidden="true">
+  <defs><radialGradient id={mini ? 'lp-gm' : 'lp-g'}><stop offset="0" style="stop-color: var(--tape); stop-opacity: .55" /><stop offset="1" style="stop-color: var(--tape); stop-opacity: 0" /></radialGradient></defs>
+  <circle class="glow" cx="34" cy="176" r="110" fill={`url(#${mini ? 'lp-gm' : 'lp-g'})`} />
+  <g class="sh"><circle class="k f-metal3" cx="250" cy="250" r="46" /></g>
+  <circle class="k f-metal" cx="250" cy="250" r="30" />
+  <rect class="kt f-ink" x="270" y="276" width="14" height="9" rx="3" style="fill: var(--board)" />
+  <g class="sh2">
+    <path d="M250 250 L160 196 L86 108" style="fill:none; stroke: var(--ink); stroke-width: 17; stroke-linecap: round; stroke-linejoin: round" />
+    <path d="M250 250 L160 196 L86 108" style="fill:none; stroke: var(--metal-2); stroke-width: 11; stroke-linecap: round; stroke-linejoin: round" />
+  </g>
+  <path d={spring(236, 226, 176, 190) + spring(148, 180, 96, 120)} style="fill:none; stroke: var(--metal-3); stroke-width: 2.2; stroke-linejoin: round" />
+  <circle class="k f-metal2" cx="250" cy="250" r="11" />
+  <circle class="k f-metal2" cx="160" cy="196" r="11" />
+  <!-- the shade, seen from above: you see its orange back; the bulb faces the bench -->
+  <g class="sh">
+    <path class="k f-tool" d="M96 88 L116 108 L88 172 A 40 40 0 0 1 30 116 Z" />
+  </g>
+  <path d="M84 166 A 34 34 0 0 1 36 118" style="fill:none; stroke: color-mix(in srgb, var(--tool) 62%, var(--ink)); stroke-width: 5; stroke-linecap: round" />
+  <path d="M90 116 L70 136" style="fill:none; stroke: color-mix(in srgb, var(--tool) 45%, var(--paper)); stroke-width: 5; stroke-linecap: round" />
+  <circle class="k f-metal2" cx="106" cy="98" r="10" />
+</svg>
+
+<style is:global>
+  .ob-lamp .glow { opacity: 0; transition: opacity .4s; }
+  [data-theme='dark'] .ob-lamp .glow { opacity: 1; }
+</style>

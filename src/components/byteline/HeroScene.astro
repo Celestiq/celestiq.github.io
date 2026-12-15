@@ -1,0 +1,210 @@
+---
+/** Hero: a long report on the mat, too long for the frame, feeds into a phone that plays a short video.
+    One button changes the chart to 43%. The video freezes and a pencil line runs back to "34 percent". */
+const bars = [
+  [52, 156], [64, 150], [76, 156],
+  [140, 156], [152, 144], [164, 156], [176, 98],
+  [200, 150], [212, 156], [224, 132], [236, 156], [248, 74],
+  [272, 140],
+];
+---
+<div class="blh" data-blh>
+  <svg class="blh-svg" viewBox="0 0 360 380" role="img" aria-labelledby="blh-t">
+    <title id="blh-t">A long printed report folds into a phone. The phone plays a short video with a chart of 34 percent. A pencil line joins the 34 in the video to "34 percent" in the report.</title>
+    <defs>
+      <clipPath id="blh-band"><path d="M21 285 205 275 262 338 150 352z" /></clipPath>
+      <clipPath id="blh-screen"><rect x="208" y="44" width="130" height="288" rx="15" /></clipPath>
+    </defs>
+
+    <!-- The report. Its top runs off the mat. -->
+    <g transform="rotate(-3 110 150)">
+      <rect class="sh" x="21" y="-33" width="184" height="320" />
+      <rect class="paper" x="14" y="-40" width="184" height="320" />
+      {Array.from({ length: 22 }, (_, i) => <><circle class="hole" cx="20.5" cy={-34 + i * 14} r="2.4" /><circle class="hole" cx="191.5" cy={-34 + i * 14} r="2.4" /></>)}
+      <text class="r-head" x="28" y="14">Hot classrooms,</text>
+      <text class="r-head" x="28" y="34">cheap fixes</text>
+      {bars.map(([y, w]) => <rect class="r-line" x="28" y={y} width={w} height="5" rx="2" />)}
+      <rect class="r-line" x="28" y="92" width="38" height="5" rx="2" />
+      <text class="r-text" x="74" y="100"><tspan class="r-key" data-blh-src>34 percent</tspan></text>
+      <text class="r-text" x="28" y="122">of classrooms</text>
+      <rect class="r-line" x="140" y="113" width="44" height="5" rx="2" />
+      <ellipse class="ring" cx="119" cy="94.5" rx="54" ry="16" data-blh-ring />
+    </g>
+
+    <!-- The end of the report, folded like a fan, feeding under the phone. -->
+    <path class="band-sh" d="M27 292 211 282 268 345 156 359z" />
+    <g clip-path="url(#blh-band)">
+      <path class="paper" d="M21 285 205 275 262 338 150 352z" />
+      <g class="feed">
+        {Array.from({ length: 5 }, (_, i) => <path class="pleat" d={`M-10 ${238 + i * 26} l300 -16 l0 13 l-300 16z`} />)}
+      </g>
+    </g>
+    <path class="edge" d="M21 285 205 275 262 338 150 352z" />
+
+    <!-- The phone, lying on the end of the report. -->
+    <g transform="rotate(4 273 188)">
+      <rect class="sh" x="207" y="37" width="146" height="316" rx="24" />
+      <rect class="body" x="200" y="30" width="146" height="316" rx="24" />
+      <rect class="side" x="346" y="90" width="4" height="34" rx="2" />
+      <g clip-path="url(#blh-screen)">
+        <rect class="screen" x="208" y="44" width="130" height="288" />
+        <text class="v-cap c1" x="273" y="84">Classrooms</text>
+        <text class="v-cap c2" x="273" y="105">above 32°C</text>
+        <line class="v-axis" x1="222" y1="290" x2="324" y2="290" />
+        <rect class="v-bar" x="246" y="188" width="54" height="102" data-blh-bar />
+        <g class="v-num" data-blh-num>
+          <rect class="v-badge" x="235" y="148" width="76" height="34" rx="6" />
+          <text class="v-n" x="273" y="176" data-blh-dst>34%</text>
+        </g>
+        <rect class="v-track" x="218" y="314" width="92" height="4" rx="2" />
+        <rect class="v-prog" x="218" y="314" width="92" height="4" rx="2" />
+        <g class="v-pause"><rect x="317" y="306" width="5" height="18" rx="1" /><rect x="326" y="306" width="5" height="18" rx="1" /></g>
+      </g>
+      <rect class="frame" x="208" y="44" width="130" height="288" rx="15" />
+      <circle class="cam" cx="273" cy="38" r="2.5" />
+    </g>
+
+    <!-- The pencil line. JS measures both ends; these numbers are the no-JS drawing. -->
+    <path class="line-under" d="M172 96Q206 226 239 166" data-blh-line />
+    <path class="line" d="M172 96Q206 226 239 166" data-blh-line />
+    <circle class="pin" cx="172" cy="96" r="4" data-blh-pin />
+    <circle class="pin" cx="239" cy="166" r="4" data-blh-pin />
+    <text class="hand" x="18" y="368">report in, video out</text>
+  </svg>
+  <div class="blh-bar">
+    <p class="blh-say" aria-live="polite" data-blh-say></p>
+    <button type="button" class="btn" data-blh-btn hidden>Change the number to 43%</button>
+  </div>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-blh]');
+  if (root) {
+    const svg = root.querySelector('svg')!;
+    const btn = root.querySelector<HTMLButtonElement>('[data-blh-btn]')!;
+    const say = root.querySelector<HTMLElement>('[data-blh-say]')!;
+    const num = root.querySelector<SVGTextElement>('[data-blh-dst]')!;
+    const numG = root.querySelector<SVGGElement>('[data-blh-num]')!;
+    const lines = root.querySelectorAll<SVGPathElement>('[data-blh-line]');
+    const pins = root.querySelectorAll<SVGCircleElement>('[data-blh-pin]');
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    let stopped = false, k = 1, raf = 0;
+    let a = { x: 125, y: 94 }, b = { x: 239, y: 166 };
+
+    // Both ends of the line, in the SVG's own units, from where the words are drawn.
+    const centre = (el: Element, side: 'right' | 'left') => {
+      const r = el.getBoundingClientRect(), m = svg.getScreenCTM()!.inverse();
+      const p = new DOMPoint(side === 'right' ? r.right + 4 : r.left - 4, r.top + r.height / 2).matrixTransform(m);
+      return { x: p.x, y: p.y };
+    };
+    const draw = () => {
+      // k = 1 is slack, k = 0 is tight. The sag hangs below the midpoint.
+      const mx = (a.x + b.x) / 2 - 10 * k, my = (a.y + b.y) / 2 + 110 * k;
+      const d = `M${a.x.toFixed(1)} ${a.y.toFixed(1)}Q${mx.toFixed(1)} ${my.toFixed(1)} ${b.x.toFixed(1)} ${b.y.toFixed(1)}`;
+      lines.forEach((l) => l.setAttribute('d', d));
+      pins[0].setAttribute('cx', String(a.x)); pins[0].setAttribute('cy', String(a.y));
+      pins[1].setAttribute('cx', String(b.x)); pins[1].setAttribute('cy', String(b.y));
+    };
+    const measure = () => {
+      const ring = root.querySelector('[data-blh-ring]')!.getBoundingClientRect(), m = svg.getScreenCTM()!.inverse();
+      const p = new DOMPoint(ring.right - 2, ring.top + ring.height * .55).matrixTransform(m);
+      a = { x: p.x, y: p.y };
+      b = centre(numG.querySelector('rect')!, 'left');
+      draw();
+    };
+    // Snap: overshoot a little past tight, then settle.
+    const tween = (to: number) => {
+      cancelAnimationFrame(raf);
+      if (reduce.matches) { k = to; draw(); return; }
+      const from = k, t0 = performance.now(), dur = to === 0 ? 320 : 520;
+      const step = (now: number) => {
+        const t = Math.min(1, (now - t0) / dur);
+        const e = to === 0 ? 1 + 2.4 * Math.pow(t - 1, 3) + 1.4 * Math.pow(t - 1, 2) : 1 - Math.pow(1 - t, 3);
+        k = from + (to - from) * e; measure();
+        if (t < 1) raf = requestAnimationFrame(step);
+      };
+      raf = requestAnimationFrame(step);
+    };
+    const set = (stop: boolean) => {
+      stopped = stop;
+      root.classList.toggle('stopped', stop);
+      num.textContent = stop ? '43%' : '34%';
+      // The bar and its number move up to 43 on the same scale (50% fills the chart).
+      numG.style.transform = stop ? 'translateY(-27px)' : '';
+      requestAnimationFrame(() => { measure(); k = stop ? 1 : 0; draw(); tween(stop ? 0 : 1); });
+      say.textContent = stop ? 'The report says 34. Byteline stops the video.' : '';
+      btn.textContent = stop ? 'Put it back' : 'Change the number to 43%';
+    };
+    btn.hidden = false;
+    btn.addEventListener('click', () => set(!stopped));
+    measure();
+    new ResizeObserver(measure).observe(svg);
+    document.fonts?.ready.then(measure);
+    // Stop the loop when the scene is off screen.
+    new IntersectionObserver(([e]) => root.classList.toggle('off', !e.isIntersecting)).observe(root);
+  }
+</script>
+
+<style>
+  .blh { position: relative; isolation: isolate; display: grid; grid-template-rows: minmax(0, 1fr) auto; height: 100%; }
+  .blh-svg { width: 100%; height: auto; max-height: min(60svh, 540px); overflow: visible; padding: .6rem .4rem 0; }
+  .blh-bar { display: grid; gap: .7rem; padding: .3rem 1rem 1.1rem; justify-items: start; }
+  .blh-say { font: 700 1.2rem/1.3 var(--head); min-height: 2.6em; color: var(--mat-ink); }
+  .blh-bar .btn { width: 100%; }
+  @media (min-width: 560px) { .blh-bar { grid-template-columns: 1fr auto; align-items: center; } .blh-bar .btn { width: auto; grid-column: 2; grid-row: 1; } }
+  @media (min-width: 900px) {
+    .blh { height: min(715px, calc(100svh - var(--nav) - 3.5rem)); }
+    .blh-svg { height: 100%; max-height: none; padding: .7rem 1rem 0; }
+    .blh-bar { padding: .2rem 1.5rem 1.1rem; }
+    .blh-say { font-size: 1.45rem; min-height: 1.3em; }
+  }
+
+  svg :global(*) { vector-effect: none; }
+  .sh { fill: var(--shadow); }
+  .paper { fill: var(--lit); stroke: var(--lit-ink); stroke-width: 2.5; stroke-linejoin: round; }
+  .edge { fill: none; stroke: var(--lit-ink); stroke-width: 2.5; stroke-linejoin: round; }
+  .band-sh { fill: var(--shadow); }
+  .pleat { fill: var(--lit-2); stroke: var(--lit-soft); stroke-width: 1.5; }
+  .feed { animation: blh-feed 2.4s linear infinite; }
+  @keyframes blh-feed { from { transform: translate(0, 0); } to { transform: translate(14px, 26px); } }
+  .hole { fill: var(--mat); stroke: var(--lit-ink); stroke-width: 1; }
+  .r-head { font: 700 17px var(--head); fill: var(--lit-ink); }
+  .r-line { fill: var(--lit-soft); opacity: .32; }
+  .r-text { font: 500 17px var(--body); fill: var(--lit-ink); }
+  .r-key { font-weight: 800; }
+  .ring { fill: none; stroke: var(--lit-soft); stroke-width: 2; stroke-dasharray: 3 3; transition: stroke .2s; }
+
+  .body { fill: var(--metal-3); stroke: var(--ink); stroke-width: 2.5; }
+  .side { fill: var(--metal-3); stroke: var(--ink); stroke-width: 1.5; }
+  .screen { fill: var(--board); }
+  .frame { fill: none; stroke: var(--ink); stroke-width: 2; transition: stroke .2s, stroke-width .2s; }
+  .cam { fill: var(--board); }
+  .v-cap { font: 800 19px var(--head); fill: var(--mat-ink); text-anchor: middle; letter-spacing: -.01em; }
+  .v-axis { stroke: var(--mat-ink); stroke-width: 2; opacity: .5; }
+  .v-bar { fill: var(--mat-ink); transform-box: fill-box; transform-origin: 50% 100%; animation: blh-grow 6s var(--ease) infinite; transition: transform .18s; }
+  .v-num { transition: transform .18s; }
+  .v-n { font: 800 30px var(--head); fill: var(--mat-ink); text-anchor: middle; animation: blh-show 6s linear infinite; }
+  .v-badge { fill: var(--stop); opacity: 0; }
+  .v-track { fill: var(--mat-ink); opacity: .25; }
+  .v-prog { fill: var(--mat-ink); transform-box: fill-box; transform-origin: 0 50%; animation: blh-prog 6s linear infinite; }
+  .v-pause { fill: var(--mat-ink); opacity: 0; }
+  @keyframes blh-grow { 0% { transform: scaleY(0); } 20%, 100% { transform: scaleY(1); } }
+  @keyframes blh-show { 0%, 17% { opacity: 0; } 22%, 100% { opacity: 1; } }
+  @keyframes blh-prog { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+  .line-under { fill: none; stroke: var(--lit); stroke-width: 7; stroke-linecap: round; opacity: .8; }
+  .line { fill: none; stroke: var(--pencil); stroke-width: 2.6; stroke-linecap: round; stroke-dasharray: 7 5; transition: stroke .15s; }
+  .pin { fill: var(--pencil); stroke: var(--lit); stroke-width: 2; }
+  .hand { font: 600 17px var(--hand); fill: var(--mat-ink); }
+
+  .stopped .v-bar { animation: none; transform: scaleY(1.2647); }
+  .stopped .v-n { animation: none; opacity: 1; fill: var(--paper); }
+  .stopped .v-badge { opacity: 1; }
+  .stopped .v-prog, .stopped .feed { animation-play-state: paused; }
+  .stopped .v-pause { opacity: 1; }
+  .stopped .frame { stroke: var(--stop); stroke-width: 5; }
+  .stopped .line { stroke: var(--stop); stroke-dasharray: none; stroke-width: 3.2; }
+  .stopped .pin { fill: var(--stop); }
+  .stopped .ring { stroke: color-mix(in srgb, var(--stop) 75%, var(--lit-ink)); stroke-dasharray: none; stroke-width: 3; }
+  .off :global(*) { animation-play-state: paused !important; }
+</style>

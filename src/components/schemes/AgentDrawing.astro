@@ -1,0 +1,72 @@
+---
+/** How the agent works, drawn top-down on the bench: your sentence, the model, the search tool, the answer. */
+---
+<svg class="agent-draw" viewBox="0 0 350 580" role="img" aria-labelledby="agent-t">
+  <title id="agent-t">Your sentence goes to an AI model. The model asks a question if a fact is missing, or calls a search tool. The tool runs two to four short searches and tries again at most twice. Then the model writes the answer in common words.</title>
+  <g class="cable">
+    <path d="M140 92V138" />
+    <path d="M96 226V300" />
+    <path d="M196 300V226" />
+    <path d="M300 200C336 260 336 420 292 476" />
+    <path d="M300 146C330 110 316 70 262 58" />
+  </g>
+  <g class="plug">
+    <circle cx="140" cy="92" r="4.5" /><circle cx="140" cy="138" r="4.5" />
+    <circle cx="96" cy="226" r="4.5" /><circle cx="96" cy="300" r="4.5" />
+    <circle cx="196" cy="300" r="4.5" /><circle cx="196" cy="226" r="4.5" />
+    <circle cx="292" cy="476" r="4.5" /><circle cx="262" cy="58" r="4.5" />
+  </g>
+
+  <g transform="rotate(-2 140 56)">
+    <rect class="sh" x="30" y="24" width="232" height="68" rx="4" transform="translate(5 6)" />
+    <rect class="paper" x="30" y="24" width="232" height="68" rx="4" />
+    <text class="t" x="46" y="52">Your sentence</text>
+    <text class="s" x="46" y="76">where, who, what you need</text>
+  </g>
+
+  <rect class="sh" x="24" y="138" width="290" height="88" rx="6" transform="translate(6 7)" />
+  <rect class="board" x="24" y="138" width="290" height="88" rx="6" />
+  <g class="pins"><rect x="44" y="150" width="70" height="8" rx="1" /><rect x="224" y="150" width="70" height="8" rx="1" /></g>
+  <text class="t on-board" x="44" y="188">The AI model</text>
+  <text class="s on-board" x="44" y="212">search, ask, or answer?</text>
+
+  <rect class="sh" x="30" y="300" width="214" height="122" rx="5" transform="translate(6 7)" />
+  <g class="cards">
+    <rect x="48" y="288" width="44" height="30" rx="2" transform="rotate(-6 70 303)" />
+    <rect x="96" y="284" width="44" height="30" rx="2" transform="rotate(4 118 299)" />
+    <rect x="146" y="288" width="44" height="30" rx="2" transform="rotate(-3 168 303)" />
+    <rect x="186" y="286" width="40" height="30" rx="2" transform="rotate(7 206 301)" />
+  </g>
+  <rect class="tray" x="30" y="300" width="214" height="122" rx="5" />
+  <text class="t" x="48" y="346">Search tool</text>
+  <text class="s" x="48" y="372">2 to 4 short searches</text>
+  <text class="s" x="48" y="396">3,148 schemes</text>
+
+  <g transform="rotate(1.5 190 510)">
+    <rect class="sh" x="40" y="476" width="290" height="74" rx="4" transform="translate(5 6)" />
+    <rect class="paper" x="40" y="476" width="290" height="74" rx="4" />
+    <path class="red" d="M40 488H330" />
+    <text class="t" x="56" y="516">The answer</text>
+    <text class="s" x="56" y="540">in common words</text>
+  </g>
+
+  <text class="pn" x="44" y="452">tries again, at most twice</text>
+  <text class="pn" x="156" y="122">asks you first</text>
+</svg>
+<style>
+  svg { overflow: visible; }
+  .sh { fill: var(--shadow); }
+  .paper { fill: var(--paper); stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; }
+  .board { fill: var(--board); stroke: var(--ink); stroke-width: 2.5; }
+  .pins rect { fill: var(--metal); }
+  .tray { fill: var(--metal-2); stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; }
+  .cards rect { fill: var(--paper); stroke: var(--ink); stroke-width: 2; }
+  .cable path { fill: none; stroke: var(--wire-b); stroke-width: 4; stroke-linecap: round; }
+  .plug circle { fill: var(--ink); }
+  .red { stroke: var(--wire-a); stroke-width: 2; }
+  .t { font: 700 19px var(--head); fill: var(--ink); }
+  .s { font: 500 16px var(--body); fill: var(--ink-soft); }
+  .tray ~ .t, .tray ~ .s { fill: var(--tape-ink); }
+  .on-board { fill: var(--mat-ink); }
+  .pn { font-family: var(--hand); font-size: 17px; fill: var(--pencil); }
+</style>

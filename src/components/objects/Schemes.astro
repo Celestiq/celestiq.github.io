@@ -1,0 +1,57 @@
+---
+/** Scheme Finder: a spread of small scheme cards. Idle: most slide away, three stay, move to the middle and get a tick.
+    Still pose: the spread, with the three kept cards ticked. */
+import './obj.css';
+interface Props { mini?: boolean; }
+const { mini = false } = Astro.props;
+let seed = 11;
+const rnd = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
+const seals = ['f-ok', 'f-wb', 'f-wc', 'f-wa', 'f-metal3'];
+const keep = [6, 8, 13];
+const cols = mini ? 3 : 5, rows = mini ? 3 : 4, keepAt = mini ? [3, 4, 5] : keep;
+const cards = Array.from({ length: cols * rows }, (_, i) => {
+  const c = i % cols, r = Math.floor(i / cols);
+  const x = (mini ? 52 : 32) + c * (mini ? 136 : 86) + (rnd() - .5) * 14, y = (mini ? 46 : 70) + r * (mini ? 112 : 68) + (rnd() - .5) * 14;
+  const z = mini ? 1.6 : 1, cx = x + 36 * z, cy = y + 25 * z, k = keepAt.indexOf(i);
+  const dx = cx - 240, dy = cy - 200, len = Math.hypot(dx, dy) || 1;
+  return { i, x, y, rot: (rnd() - .5) * 16, seal: seals[i % 5], w1: 30 + rnd() * 18, k,
+    dx: (dx / len) * 150, dy: (dy / len) * 150 + 20,
+    tx: k < 0 ? 0 : 240 + (k - 1) * (mini ? 136 : 104) - cx, ty: k < 0 ? 0 : 200 - cy };
+});
+---
+<svg class:list={['ob', 'ob-schemes', { mini }]} viewBox="0 0 480 400" aria-hidden={mini ? 'true' : undefined}
+  role={mini ? undefined : 'img'} aria-label={mini ? undefined : 'A spread of small scheme cards. Most slide away. Three stay, each with a tick.'}>
+  {cards.map((c) => (
+    <g transform={`translate(${c.x.toFixed(1)} ${c.y.toFixed(1)})`}>
+      <g class:list={['a', c.k < 0 ? 'go' : 'stay']} style={`--dx:${c.dx.toFixed(0)}px; --dy:${c.dy.toFixed(0)}px; --tx:${c.tx.toFixed(0)}px; --ty:${c.ty.toFixed(0)}px`}>
+        <g transform={`rotate(${c.rot.toFixed(1)} ${36 * (mini ? 1.6 : 1)} ${25 * (mini ? 1.6 : 1)}) scale(${mini ? 1.6 : 1})`}>
+          <g class="sh2"><rect class="kt f-lit" width="72" height="50" rx="4" /></g>
+          <rect class="f-litink" x="9" y="10" width={c.w1.toFixed(0)} height="6" rx="3" />
+          <rect x="9" y="23" width="40" height="4" rx="2" style="fill: var(--lit-soft); opacity: .5" />
+          <rect x="9" y="32" width="30" height="4" rx="2" style="fill: var(--lit-soft); opacity: .5" />
+          <circle class:list={['kt', c.seal]} cx="58" cy="37" r="6.5" />
+          {c.k >= 0 && <g class="a tk"><circle class="kt f-ok" cx="64" cy="6" r="10" /><path d="M59 6 l3.5 4 l6.5 -8" style="fill:none; stroke: var(--lit); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round" /></g>}
+        </g>
+      </g>
+    </g>
+  ))}
+</svg>
+
+<style is:global>
+  .ob-schemes .go { animation: sc-go 7s infinite; }
+  .ob-schemes.mini { --ks: 1.08; }
+  .ob-schemes .stay { transform-box: fill-box; transform-origin: 50% 50%; animation: sc-stay 7s infinite; }
+  .ob-schemes .tk { animation: sc-tk 7s infinite; }
+  @keyframes sc-go {
+    0%, 16% { transform: translate(0, 0); opacity: 1; animation-timing-function: cubic-bezier(.5, 0, .75, .4); }
+    27% { opacity: 0; }
+    38%, 84% { transform: translate(var(--dx), var(--dy)); opacity: 0; animation-timing-function: cubic-bezier(.2, .7, .3, 1); }
+    96%, 100% { transform: translate(0, 0); opacity: 1; }
+  }
+  @keyframes sc-stay {
+    0%, 30% { transform: translate(0, 0) scale(1); animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+    46%, 84% { transform: translate(var(--tx), var(--ty)) scale(var(--ks, 1.3)); animation-timing-function: ease-in-out; }
+    96%, 100% { transform: translate(0, 0) scale(1); }
+  }
+  @keyframes sc-tk { 0%, 48% { opacity: 0; } 52%, 82% { opacity: 1; } 86%, 100% { opacity: 0; } }
+</style>

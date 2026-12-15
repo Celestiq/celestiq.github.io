@@ -1,0 +1,139 @@
+---
+import '../styles/bench.css';
+import { bench } from '../data/bench';
+import { me } from '../data/me';
+import { url } from '../lib/url';
+import { graph } from '../lib/jsonld';
+interface Props { title: string; description: string; current?: string; canonical?: string; image?: string; }
+const { title, description, current, canonical, image = '/og.png' } = Astro.props;
+const self = new URL(Astro.url.pathname, Astro.site);
+const at = (p: string) => new URL(url(p), Astro.site).href;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline>
+      (function () { var t; try { t = localStorage.getItem('theme'); } catch (e) {}
+        document.documentElement.dataset.theme = t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); })();
+    </script>
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical ?? self} />
+    <link rel="icon" type="image/svg+xml" href={url('/favicon.svg')} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={self} />
+    <meta property="og:image" content={new URL(url(image), Astro.site)} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="alternate" type="text/markdown" title="Text version for AI tools" href={url('/llms.txt')} />
+    <script is:inline type="application/ld+json" set:html={graph(at('/'), at, current)} />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="top">
+      <a class="name" href={url('/')}>Aayush Sharma</a>
+      <nav aria-label="Main">
+        <div class="menu">
+          <button type="button" aria-expanded="false" aria-controls="plist" data-menu>Projects</button>
+          <ul id="plist" hidden>
+            {bench.map((b) => <li><a href={url(`/${b.slug}/`)} aria-current={current === b.slug ? 'page' : undefined}><b>{b.name}</b><span>{b.ask}</span></a></li>)}
+          </ul>
+        </div>
+        <a href={url('/writing/')} aria-current={current === 'writing' ? 'page' : undefined}>Writing</a>
+        <a href={url('/#about')} class="wide">About</a>
+        <button type="button" class="lamp" data-lamp aria-pressed="false" aria-label="Dark theme">
+          <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><path class="beam" d="M9 15 4 28h17l-5-13z"/><path class="arm" d="M27 28V11L16 5"/><path class="head" d="m17.500 2.500-11 8 9.500 5.500z"/></svg>
+        </button>
+      </nav>
+    </header>
+    <main id="main"><slot /></main>
+    <footer>
+      <div class="wrap">
+        <div>
+          <p class="ft">Want to build something together?</p>
+          <p class="mail"><a href={`mailto:${me.email}`}>{me.email}</a> <button type="button" data-copy={me.email}>Copy</button><span class="sr-only" role="status" data-copied></span></p>
+        </div>
+        <ul>
+          <li><a class="btn" href={`mailto:${me.email}`} data-copy={me.email}>Email me</a></li>
+          <li><a href={url('/resume/')}>Résumé</a></li>
+          <li><a href={me.github}>GitHub</a></li>
+          <li><a href={me.linkedin}>LinkedIn</a></li>
+          <li><a href={me.substack}>Substack</a></li>
+        </ul>
+      </div>
+    </footer>
+    <script is:inline>
+      // A tap on a demo button before its code has loaded is kept and replayed once the island is ready.
+      document.addEventListener('click', function (e) {
+        var isl = e.target.closest && e.target.closest('astro-island[ssr]'), btn = e.target.closest && e.target.closest('button');
+        if (!isl || !btn || isl.dataset.kept) return;
+        var i = Array.prototype.indexOf.call(isl.querySelectorAll('button'), btn);
+        isl.dataset.kept = '1'; btn.setAttribute('aria-busy', 'true');
+        new MutationObserver(function (_, o) {
+          if (isl.hasAttribute('ssr')) return;
+          o.disconnect();
+          setTimeout(function () { delete isl.dataset.kept; var b = isl.querySelectorAll('button')[i]; if (b) { b.removeAttribute('aria-busy'); b.click(); } }, 60);
+        }).observe(isl, { attributes: true, attributeFilter: ['ssr'] });
+      }, true);
+    </script>
+    <script>
+      const root = document.documentElement;
+      const lamp = document.querySelector<HTMLButtonElement>('[data-lamp]')!;
+      const sync = () => lamp.setAttribute('aria-pressed', String(root.dataset.theme === 'dark'));
+      sync();
+      lamp.addEventListener('click', () => {
+        root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        try { localStorage.setItem('theme', root.dataset.theme); } catch {}
+        sync();
+        dispatchEvent(new CustomEvent('themechange'));
+      });
+      // mailto does nothing on a device with no mail app, so both controls also copy the address and say so.
+      document.querySelectorAll<HTMLElement>('[data-copy]').forEach((el) => {
+        const label = el.textContent!;
+        el.addEventListener('click', async () => {
+          try { await navigator.clipboard.writeText(el.dataset.copy!); } catch { return; }
+          el.textContent = 'Address copied';
+          document.querySelector('[data-copied]')!.textContent = 'Address copied';
+          setTimeout(() => { el.textContent = label; document.querySelector('[data-copied]')!.textContent = ''; }, 2500);
+        });
+      });
+      const btn = document.querySelector<HTMLButtonElement>('[data-menu]')!;
+      const list = document.getElementById('plist')!;
+      const open = (v: boolean) => { list.hidden = !v; btn.setAttribute('aria-expanded', String(v)); };
+      btn.addEventListener('click', () => open(!!list.hidden));
+      document.addEventListener('click', (e) => { if (!(e.target as Element).closest('.menu')) open(false); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !list.hidden) { open(false); btn.focus(); } });
+    </script>
+  </body>
+</html>
+<style>
+  .top { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; justify-content: space-between; height: var(--nav); padding-inline: var(--gutter); background: var(--bench); border-bottom: 2px solid var(--rule); }
+  .name { display: inline-flex; align-items: center; min-height: 44px; font: 700 1.2rem var(--head); letter-spacing: -.02em; text-decoration: none; }
+  nav { display: flex; align-items: center; gap: clamp(.9rem, 2vw, 1.9rem); font-weight: 600; font-size: 1rem; }
+  nav > a, .menu > button { display: inline-flex; align-items: center; min-height: 44px; background: none; border: 0; padding: 0; font-weight: 600; text-decoration: none; }
+  nav > a:hover, .menu > button:hover, nav > a[aria-current] { text-decoration: underline; text-decoration-thickness: .12em; text-underline-offset: .3em; }
+  .menu { position: relative; }
+  #plist { position: absolute; right: -6rem; top: calc(100% + 8px); width: min(30rem, calc(100vw - 2rem)); padding: .5rem; background: var(--paper); border-radius: 10px; box-shadow: 7px 9px 0 var(--shadow); }
+  #plist a { display: grid; padding: .6rem .8rem; border-radius: 6px; text-decoration: none; line-height: 1.35; }
+  #plist a:hover, #plist a[aria-current] { background: var(--paper-2); }
+  #plist b { font-family: var(--head); font-size: 1.15rem; } #plist span { font-weight: 400; font-size: .97rem; color: var(--ink-soft); }
+  .lamp { width: 44px; height: 44px; display: grid; place-items: center; background: none; border: 0; padding: 0; }
+  .lamp path { fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
+  .lamp .head { fill: var(--tool); } .lamp .beam { stroke: none; fill: none; }
+  :global([data-theme='dark']) .lamp .beam { fill: var(--tape); opacity: .85; }
+  footer { background: var(--edge); color: #fff; border-top: 10px solid var(--edge-2); padding-block: clamp(3rem, 6vw, 5rem); }
+  footer .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.8rem; }
+  .ft { font: 700 var(--t-1)/1.05 var(--head); letter-spacing: -.03em; max-width: 16ch; }
+  .mail { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem 1rem; margin-top: 1rem; max-width: none; font-size: 1.2rem; }
+  .mail a { display: inline-flex; align-items: center; min-height: 44px; user-select: all; }
+  .mail button { min-height: 44px; padding: 0 .9rem; border: 2px solid #fff; border-radius: 8px; background: none; color: #fff; font-size: 1rem; font-weight: 600; }
+  .mail button:hover { background: #fff; color: var(--edge); }
+  footer ul { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.6rem; font-weight: 600; }
+  footer li > a:not(.btn) { display: inline-flex; align-items: center; min-height: 44px; }
+  footer :focus-visible { outline-color: #fff; }
+  @media (max-width: 620px) { .wide { display: none !important; } #plist { position: fixed; left: 1rem; right: 1rem; width: auto; top: calc(var(--nav) + 6px); } }
+</style>

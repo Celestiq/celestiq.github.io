@@ -1,0 +1,107 @@
+---
+import Bench from '~/layouts/Bench.astro';
+import PageHero from '~/components/bench/PageHero.astro';
+import Beat from '~/components/bench/Beat.astro';
+import NextUp from '~/components/bench/NextUp.astro';
+import HeroRig from '~/components/tethys/HeroRig';
+import Middle from '~/components/tethys/Middle.astro';
+import Demo from '~/components/tethys/Demo';
+import FileNotes from '~/components/tethys/FileNotes';
+import BrokenUpdate from '~/components/tethys/BrokenUpdate';
+import Parts from '~/components/tethys/Parts.astro';
+import '~/components/tethys/tethys.css';
+import { item } from '~/data/bench';
+import { url } from '~/lib/url';
+const b = item('tethys');
+---
+<Bench title="Tethys | Aayush Sharma" description={b.line} current="tethys">
+  <PageHero slug="tethys">
+    <HeroRig client:load />
+    <noscript><p class="tx-nojs">The AI asks: May I turn the arm to 180°? The arm would knock over a mug of coffee. You can approve or deny. If you deny, it asks for 90°, which turns on a lamp and leaves the coffee safe.</p></noscript>
+  </PageHero>
+
+  <Beat title="AI can read your machines. Soon it will move them.">
+    <p>A chatbot makes a mistake, and you close the tab. A machine makes a mistake, and something breaks.</p>
+  </Beat>
+
+  <Beat title="Tethys puts you in the middle." flip>
+    <p>Connect a small computer to your machine. Write one file that lists what the AI may do. Tethys checks each request against that file.</p>
+    <Middle slot="show" />
+  </Beat>
+
+  <section id="demo" class="tx-sec wrap" aria-labelledby="demo-h">
+    <div class="tx-head">
+      <h2 id="demo-h">Be the AI.</h2>
+      <p class="tx-sim">The arm and the AI are simulated here. The rules are the ones that run on my boards.</p>
+    </div>
+    <Demo client:visible={{ rootMargin: '900px' }} />
+  </section>
+
+  <section class="tx-sec wrap tx-file" aria-labelledby="file-h">
+    <div class="tx-head">
+      <h2 id="file-h">One file describes the machine.</h2>
+      <p class="lede">Three things to notice: the limit, the risky label, and how long a request can wait.</p>
+    </div>
+    <FileNotes client:visible={{ rootMargin: '900px' }} />
+  </section>
+
+  <section class="tx-sec wrap" aria-labelledby="more-h">
+    <div class="tx-head">
+      <h2 id="more-h">One more thing. Send it a broken update.</h2>
+    </div>
+    <BrokenUpdate client:visible={{ rootMargin: '900px' }} />
+    <p class="tx-link"><a href={url('/tethys/update/')}>See all six update cases</a></p>
+  </section>
+
+  <section id="build" class="tx-sec wrap tx-build" aria-labelledby="build-h">
+    <div class="tx-head">
+      <h2 id="build-h">How I built it</h2>
+      <p class="lede">I built Tethys alone in 18 days, from 10 to 27 November 2026. It runs on ESP32 boards, a small computer used in smart devices.</p>
+    </div>
+    <Parts />
+    <div class="tx-details">
+      <details class="more">
+        <summary>What is inside</summary>
+        <div>
+          <p>Each board is an ESP32 DevKit V1 with an SG90 servo, a small motor that turns to an angle.</p>
+          <p>The board makes its own key when it first starts. The key stays on the board.</p>
+          <p>The board and the server talk over an encrypted link. Each side checks who the other side is.</p>
+          <p>The server keeps a copy of each board's state. The AI reaches the server through MCP, a standard way for an AI to use tools.</p>
+          <p>A risky request goes to the developer's own webhook, a web address that answers yes, no or wait.</p>
+          <p>I built seven versions, v0.1 to v0.7, and showed each one working on the boards.</p>
+        </div>
+      </details>
+      <details class="more">
+        <summary>Decisions I made</summary>
+        <div>
+          <p><b>The check sits in the command layer.</b> Every route to a board passes it, from the AI or from a script.</p>
+          <p><b>No key can approve its own request.</b> The AI can ask. A person has to answer.</p>
+          <p><b>The AI can pause, and it cannot unpause.</b> Stopping is cheap. Starting again needs a person.</p>
+          <p><b>A broken webhook means no.</b> If the webhook does not answer, Tethys refuses the request.</p>
+          <p><b>The server cannot sign updates.</b> I sign each update on my own machine. The server holds no signing key.</p>
+          <p><b>An update counts only after the board calls back.</b> The board confirms a new version after it reconnects to the server. If it cannot reconnect, it goes back to the old version.</p>
+        </div>
+      </details>
+      <details class="more">
+        <summary>How I tested it</summary>
+        <div>
+          <p>Tethys has 789 automated tests. 526 test the server, 39 test the MCP server, and 224 form the public suite.</p>
+          <p>I also wrote a set of 23 failure tests. Each one breaks something on a board on purpose, then checks that it recovers. 20 of them have run on two boards.</p>
+          <p><a href={url('/tethys/tests/')}>See the 23 failure tests</a></p>
+        </div>
+      </details>
+      <details class="more">
+        <summary>What is missing</summary>
+        <div>
+          <p>I tested one chip family, the ESP32.</p>
+          <p>The boards do not use Secure Boot, a chip feature that runs only signed programs. So a person with the board in hand is out of scope.</p>
+          <p>Tethys is not a hosted service. The server runs on my laptop.</p>
+          <p>It has no outside customers yet.</p>
+          <p>The first full overnight run of the failure tests is still to come.</p>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <NextUp slug="tethys" />
+</Bench>

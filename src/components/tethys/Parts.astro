@@ -1,0 +1,91 @@
+---
+/** The parts of Tethys laid out on a sheet of paper, with pencil lines for how they connect. */
+---
+<div class="pt" role="img" aria-label="The parts of Tethys: the AI, the server on a laptop, your phone, the rule file, an ESP32 board and an SG90 servo with an arm.">
+  <svg class="pt-links" viewBox="0 0 300 200" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M58 46 H 142" /><path d="M158 46 H 242" /><path d="M150 62 V 132" /><path d="M58 148 H 142" /><path d="M158 148 H 242" />
+  </svg>
+  <figure class="pt-p" style="--r:-2deg">
+    <svg viewBox="0 0 160 100" aria-hidden="true">
+      <path d="M30 14 h100 a12 12 0 0 1 12 12 v36 a12 12 0 0 1 -12 12 h-58 l-18 16 v-16 h-24 a12 12 0 0 1 -12 -12 v-36 a12 12 0 0 1 12 -12z" class="tx-sh" transform="translate(4 5)" />
+      <path d="M30 14 h100 a12 12 0 0 1 12 12 v36 a12 12 0 0 1 -12 12 h-58 l-18 16 v-16 h-24 a12 12 0 0 1 -12 -12 v-36 a12 12 0 0 1 12 -12z" class="pt-paper" />
+      <circle cx="58" cy="44" r="6" class="pt-ink" /><circle cx="80" cy="44" r="6" class="pt-ink" /><circle cx="102" cy="44" r="6" class="pt-ink" />
+    </svg>
+    <figcaption>The AI. It talks to Tethys through MCP.</figcaption>
+  </figure>
+  <figure class="pt-p" style="--r:1deg">
+    <svg viewBox="0 0 160 100" aria-hidden="true">
+      <rect x="30" y="14" width="100" height="44" rx="5" class="tx-sh" transform="translate(4 5)" />
+      <rect x="30" y="14" width="100" height="44" rx="5" class="pt-dark" /><rect x="37" y="20" width="86" height="32" rx="2" class="pt-screen" />
+      <path d="M44 30 h40 M44 38 h56 M44 46 h30" class="pt-lines" />
+      <rect x="24" y="60" width="116" height="34" rx="5" class="tx-sh" transform="translate(4 5)" />
+      <rect x="24" y="60" width="116" height="34" rx="5" class="pt-metal" />
+      {Array.from({ length: 3 }, (_, r) => Array.from({ length: 10 }, (_, c) => <rect x={32 + c * 10.2} y={65 + r * 7} width="7" height="5" rx="1" class="pt-key" />))}
+    </svg>
+    <figcaption>The server. It runs on my laptop.</figcaption>
+  </figure>
+  <figure class="pt-p" style="--r:-1deg">
+    <svg viewBox="0 0 160 100" aria-hidden="true">
+      <rect x="60" y="6" width="44" height="88" rx="9" class="tx-sh" transform="translate(4 5)" />
+      <rect x="60" y="6" width="44" height="88" rx="9" class="pt-dark" /><rect x="65" y="14" width="34" height="66" rx="3" class="pt-screen" />
+      <rect x="70" y="50" width="11" height="9" rx="2" class="pt-yes" /><rect x="84" y="50" width="11" height="9" rx="2" class="pt-no" />
+      <path d="M70 26 h22 M70 34 h16" class="pt-lines" />
+    </svg>
+    <figcaption>Your phone. Your webhook asks it.</figcaption>
+  </figure>
+  <figure class="pt-p" style="--r:2deg">
+    <svg viewBox="0 0 160 100" aria-hidden="true">
+      <rect x="48" y="6" width="64" height="86" rx="2" class="tx-sh" transform="translate(4 5)" />
+      <rect x="48" y="6" width="64" height="86" rx="2" class="pt-paper" />
+      <path d="M58 20 h30 M64 32 h36 M64 44 h26 M58 56 h34 M64 68 h40 M64 80 h20" class="pt-lines" />
+    </svg>
+    <figcaption>The rule file, tethys.yaml.</figcaption>
+  </figure>
+  <figure class="pt-p" style="--r:-1.5deg">
+    <svg viewBox="0 0 160 100" aria-hidden="true">
+      <rect x="18" y="20" width="124" height="62" rx="5" class="tx-sh" transform="translate(4 5)" />
+      <rect x="18" y="20" width="124" height="62" rx="5" class="pt-pcb" />
+      {Array.from({ length: 12 }, (_, i) => <><rect x={26 + i * 9.4} y="23" width="4" height="4" class="pt-pin" /><rect x={26 + i * 9.4} y="75" width="4" height="4" class="pt-pin" /></>)}
+      <rect x="92" y="32" width="42" height="38" rx="2" class="pt-metal" /><rect x="10" y="42" width="14" height="18" rx="2" class="pt-metal" />
+      <circle cx="52" cy="51" r="3.5" class="pt-led" />
+    </svg>
+    <figcaption>ESP32 DevKit V1. It makes and keeps its own key.</figcaption>
+  </figure>
+  <figure class="pt-p" style="--r:1.5deg">
+    <svg viewBox="0 0 160 100" aria-hidden="true">
+      <rect x="20" y="46" width="76" height="12" rx="3" class="tx-sh" transform="translate(4 5)" />
+      <rect x="28" y="36" width="56" height="32" rx="4" class="tx-sh" transform="translate(4 5)" />
+      <rect x="20" y="46" width="76" height="12" rx="3" class="pt-servo" />
+      <rect x="28" y="36" width="56" height="32" rx="4" class="pt-servo" />
+      <g transform="rotate(-24 42 52)"><rect x="34" y="45" width="112" height="14" rx="7" class="tx-sh" transform="translate(3 4)" /><rect x="34" y="45" width="112" height="14" rx="7" class="pt-stick" /></g>
+      <circle cx="42" cy="52" r="8" class="pt-paper" />
+    </svg>
+    <figcaption>SG90 servo motor, which moves the arm.</figcaption>
+  </figure>
+</div>
+<style>
+  .pt { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 1.6rem 1rem; padding: clamp(1.2rem, 3vw, 2.4rem); background: var(--paper); border-radius: 10px; box-shadow: 7px 9px 0 var(--shadow); margin-bottom: clamp(2rem, 4vw, 3rem); }
+  .pt-links { display: none; }
+  .pt-p { display: grid; gap: .5rem; align-content: start; justify-items: center; text-align: center; rotate: var(--r); position: relative; }
+  .pt-p svg { width: 100%; max-width: 190px; height: auto; }
+  .pt-p svg * { stroke-linejoin: round; stroke-linecap: round; }
+  figcaption { font-size: 1rem; line-height: 1.35; color: var(--ink); max-width: 22ch; }
+  .pt-paper { fill: var(--paper); stroke: var(--ink); stroke-width: 2.5; }
+  .pt-ink { fill: var(--ink); }
+  .pt-dark { fill: var(--ink); stroke: var(--ink); stroke-width: 2.5; }
+  .pt-screen { fill: var(--paper-2); }
+  .pt-lines { stroke: var(--pencil); stroke-width: 3; }
+  .pt-metal { fill: var(--metal-2); stroke: var(--ink); stroke-width: 2.5; }
+  .pt-key { fill: var(--metal); }
+  .pt-yes { fill: var(--tool); } .pt-no { fill: var(--metal); }
+  .pt-pcb { fill: var(--board); stroke: var(--ink); stroke-width: 2.5; }
+  .pt-pin { fill: var(--metal-2); }
+  .pt-led { fill: var(--wire-a); }
+  .pt-servo { fill: var(--wire-b); stroke: var(--ink); stroke-width: 2.5; }
+  .pt-stick { fill: var(--edge-2); stroke: var(--ink); stroke-width: 2.5; }
+  @media (min-width: 760px) {
+    .pt { grid-template-columns: repeat(3, 1fr); gap: 3rem 2rem; }
+    .pt-links { display: block; position: absolute; inset: clamp(1.2rem, 3vw, 2.4rem); width: calc(100% - 2 * clamp(1.2rem, 3vw, 2.4rem)); height: calc(100% - 2 * clamp(1.2rem, 3vw, 2.4rem)); }
+    .pt-links path { fill: none; stroke: var(--pencil); stroke-width: 2; stroke-dasharray: 2 7; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+  }
+</style>

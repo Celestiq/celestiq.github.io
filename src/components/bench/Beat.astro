@@ -1,0 +1,17 @@
+---
+/** One idea per screen: a heading and up to three short sentences. Slot "show" holds a drawing. */
+interface Props { title: string; id?: string; flip?: boolean; }
+const { title, id, flip = false } = Astro.props;
+const show = Astro.slots.has('show');
+---
+<section id={id} class:list={['beat wrap', { show, flip }]}>
+  <div class="t"><h2>{title}</h2><slot /></div>
+  {show && <div class="s"><slot name="show" /></div>}
+</section>
+<style>
+  .beat { padding-block: var(--gap); display: grid; gap: 2rem; }
+  .t { display: grid; gap: 1.3rem; align-content: center; max-width: 46rem; }
+  .t :global(p) { font-size: var(--t-lede); line-height: 1.45; max-width: 36ch; }
+  .t :global(p.small) { font-size: var(--t-small); max-width: 50ch; color: var(--ink-soft); }
+  @media (min-width: 900px) { .show { grid-template-columns: 1fr 1fr; align-items: center; gap: clamp(2rem, 5vw, 5rem); } .flip .t { order: 2; } }
+</style>

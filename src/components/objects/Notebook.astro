@@ -1,0 +1,58 @@
+---
+/** An open spiral notebook with a pencil. Idle: the pencil writes a line, then lifts. Still pose: the line is written. */
+import './obj.css';
+interface Props { mini?: boolean; }
+const { mini = false } = Astro.props;
+let seed = 5;
+const rnd = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
+/** A line of handwriting: small loops grouped into words. */
+const scrawl = (x0: number, x1: number, y: number) => {
+  let d = `M${x0} ${y}`, x = x0;
+  while (x < x1 - 14) {
+    const n = 2 + Math.floor(rnd() * 4);
+    for (let i = 0; i < n && x < x1 - 8; i++) {
+      const h = 6 + rnd() * 7, w = 6 + rnd() * 3;
+      d += ` c ${(w * .3).toFixed(1)} ${(-h).toFixed(1)} ${(w * .9).toFixed(1)} ${(-h).toFixed(1)} ${(w * .6).toFixed(1)} 0 s ${(w * .2).toFixed(1)} 2 ${(w * .5).toFixed(1)} 1`;
+      x += w * 1.1;
+    }
+    x += 9; d += ` m 9 0`;
+  }
+  return d;
+};
+const left = [86, 114, 142, 170, 198, 226, 254].map((y, i) => scrawl(58, i === 0 ? 150 : i === 6 ? 160 : 220, y));
+const right = [86, 114, 142].map((y) => scrawl(262, 410, y));
+const live = scrawl(262, 380, 170);
+const rings = Array.from({ length: 12 }, (_, i) => 48 + i * 22);
+---
+<svg class:list={['ob', 'ob-notebook', { mini }]} viewBox="0 0 480 340" aria-hidden={mini ? 'true' : undefined}
+  role={mini ? undefined : 'img'} aria-label={mini ? undefined : 'An open notebook with handwriting and a pencil.'}>
+  <g transform="rotate(-3 240 170)">
+    <g class="sh"><path class="k f-lit" d="M40 34 H236 V316 H40 Z M244 34 H440 V316 H244 Z" /></g>
+    <path d={Array.from({ length: 8 }, (_, i) => `M52 ${86 + i * 28} H226 M256 ${86 + i * 28} H428`).join('')} style="fill:none; stroke: var(--wire-b); stroke-width: 1.4; opacity: .3" />
+    <path d={left.join(' ')} style="fill:none; stroke: var(--lit-ink); stroke-width: 2; opacity: .8; stroke-linecap: round" />
+    <path d={right.join(' ')} style="fill:none; stroke: var(--lit-soft); stroke-width: 2; stroke-linecap: round" />
+    <path class="a ln" pathLength="100" d={live} style="fill:none; stroke: var(--lit-soft); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 100" />
+    {rings.map((y) => <g><circle class="f-bench2" cx="232" cy={y} r="3.2" /><circle class="f-bench2" cx="248" cy={y} r="3.2" /><path d={`M229 ${y} C 234 ${y - 9} 246 ${y - 9} 251 ${y}`} style="fill:none; stroke: var(--metal-3); stroke-width: 3.6; stroke-linecap: round" /></g>)}
+  </g>
+  <!-- the pencil: its tip is at the origin of the moving group -->
+  <g class="a pc" style="transform: translate(340px, 190px)">
+    <g class="sh"><g transform="rotate(143) scale(.72)">
+      <path class="k f-edge2" d="M0 0 L9 -26 L-9 -26 Z" />
+      <path d="M0 0 L3 -8 L-3 -8 Z" style="fill: var(--ink)" />
+      <rect class="k f-wc" x="-9" y="-196" width="18" height="170" />
+      <path d="M-3 -192 V-30 M3 -192 V-30" style="stroke: color-mix(in srgb, var(--wire-c) 70%, var(--ink)); stroke-width: 1.4" />
+      <rect class="k f-metal2" x="-9.5" y="-216" width="19" height="22" />
+      <rect class="k f-wa" x="-9" y="-238" width="18" height="22" rx="4" />
+    </g></g>
+  </g>
+</svg>
+
+<style is:global>
+  .ob-notebook .ln { stroke-dashoffset: 0; animation: nb-ln 6s infinite linear; }
+  .ob-notebook .pc { animation: nb-pc 6s infinite; }
+  @keyframes nb-ln { 0%, 10% { stroke-dashoffset: 100; } 58%, 92% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 100; } }
+  @keyframes nb-pc {
+    0%, 4% { transform: translate(340px, 190px); } 10% { transform: translate(262px, 177px); animation-timing-function: linear; }
+    58% { transform: translate(380px, 172px); } 68%, 96% { transform: translate(340px, 190px); } 100% { transform: translate(340px, 190px); }
+  }
+</style>

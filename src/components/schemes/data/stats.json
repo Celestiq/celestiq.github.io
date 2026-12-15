@@ -1,0 +1,201 @@
+{
+ "n": 3148,
+ "groups": [
+  [
+   "Central government",
+   480
+  ],
+  [
+   "Gujarat",
+   410
+  ],
+  [
+   "Haryana",
+   210
+  ],
+  [
+   "Puducherry",
+   187
+  ],
+  [
+   "Tamil Nadu",
+   180
+  ],
+  [
+   "Madhya Pradesh",
+   144
+  ],
+  [
+   "Goa",
+   133
+  ],
+  [
+   "Uttarakhand",
+   132
+  ],
+  [
+   "Rajasthan",
+   123
+  ],
+  [
+   "Bihar",
+   97
+  ],
+  [
+   "West Bengal",
+   89
+  ],
+  [
+   "Chhattisgarh",
+   81
+  ],
+  [
+   "Jharkhand",
+   73
+  ],
+  [
+   "Kerala",
+   63
+  ],
+  [
+   "Maharashtra",
+   63
+  ],
+  [
+   "Odisha",
+   61
+  ],
+  [
+   "Karnataka",
+   54
+  ],
+  [
+   "Himachal Pradesh",
+   53
+  ],
+  [
+   "Assam",
+   50
+  ],
+  [
+   "Meghalaya",
+   46
+  ],
+  [
+   "Dadra & Nagar Haveli and Daman & Diu",
+   42
+  ],
+  [
+   "Andhra Pradesh",
+   41
+  ],
+  [
+   "Delhi",
+   37
+  ],
+  [
+   "Arunachal Pradesh",
+   36
+  ],
+  [
+   "Uttar Pradesh",
+   36
+  ],
+  [
+   "Jammu and Kashmir",
+   34
+  ],
+  [
+   "Punjab",
+   34
+  ],
+  [
+   "Tripura",
+   28
+  ],
+  [
+   "Manipur",
+   20
+  ],
+  [
+   "Telangana",
+   20
+  ],
+  [
+   "Chandigarh",
+   19
+  ],
+  [
+   "Sikkim",
+   19
+  ],
+  [
+   "Nagaland",
+   16
+  ],
+  [
+   "Andaman and Nicobar Islands",
+   15
+  ],
+  [
+   "Mizoram",
+   13
+  ],
+  [
+   "Lakshadweep",
+   7
+  ],
+  [
+   "Ladakh",
+   2
+  ]
+ ],
+ "centralMinistries": 46,
+ "eligWords": {
+  "median": 74.0,
+  "mean": 98.2,
+  "max": 1429,
+  "min": 3,
+  "longestName": "Agriculture And Processed Foods Export Promotion Scheme Of APEDA For The 15th Finance Commission Cycle (2021-22 To 2025-26)",
+  "longestGroup": "Central government",
+  "over200": 299,
+  "hist": [
+   266,
+   674,
+   646,
+   511,
+   530,
+   222,
+   189,
+   110
+  ]
+ },
+ "totalWords": 1673218,
+ "casteCert": 757,
+ "incomeCert": 633,
+ "domicile": 503,
+ "aadhaar": 1968,
+ "mentionsIncomeLimit": 504,
+ "mentionsCaste": 588,
+ "womenOnly": 423,
+ "disabilityOnly": 296,
+ "orgOnly": 139,
+ "members": {
+  "exservice": 68,
+  "board": 359,
+  "govemp": 15,
+  "journalist": 37,
+  "freedom": 4,
+  "victim": 30,
+  "coop": 4,
+  "prisoner": 6,
+  "police": 9,
+  "industrial": 31,
+  "refugee": 2,
+  "bonded": 21
+ },
+ "members_any": 561,
+ "postBytes": 750625,
+ "vocab": 9265,
+ "postings": 355532
+}

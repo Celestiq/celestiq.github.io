@@ -1,0 +1,44 @@
+---
+import Bench from '~/layouts/Bench.astro';
+import Beat from '~/components/bench/Beat.astro';
+import NextUp from '~/components/bench/NextUp.astro';
+import SubHead from '~/components/tethys/SubHead.astro';
+import TestsLab from '~/components/tethys/TestsLab';
+import '~/components/tethys/tethys.css';
+import { url } from '~/lib/url';
+---
+<Bench title="Tethys: 23 failure tests | Aayush Sharma" description="Twenty-three tests that break an ESP32 board on purpose and check that it recovers." current="tethys">
+  <SubHead ask="How do you test a device that can fail in 23 ways?" line="I wrote 23 tests. Each one breaks something on purpose, then checks that the board recovers." />
+
+  <section class="wrap tx-lab" aria-label="Pick a test">
+    <p class="tx-sim">Each drawing shows the board, the test runner and the server. The drawings are simplified from the test steps.</p>
+    <TestsLab client:visible={{ rootMargin: '900px' }} />
+  </section>
+
+  <Beat title="Which side failed?">
+    <p>A failed test must say whose problem it is. The report names the Tethys code or the developer's code.</p>
+    <p class="small">When the evidence is not clear, the report says that the cause is unknown.</p>
+  </Beat>
+
+  <Beat title="The faults stay out of the product." flip>
+    <p>The faults come from hooks inside a test build. The server sends a test build only to boards marked as test boards.</p>
+  </Beat>
+
+  <Beat title="A report you can check.">
+    <p>Each run ends in a signed report. Its fingerprint goes into the same record that you changed on <a href={url('/tethys/#demo')}>the main page</a>.</p>
+  </Beat>
+
+  <section class="wrap tx-details tx-sub">
+    <details class="more">
+      <summary>Where the tests stand</summary>
+      <div>
+        <p>I based them on public device tests from AWS, advice on safe updates and studies of device failures.</p>
+        <p>20 of the 23 tests have run on two boards. The other three run for a long time, so they belong to the overnight set.</p>
+        <p>The first full overnight run is still to come.</p>
+      </div>
+    </details>
+    <p class="tx-link"><a href={url('/tethys/update/')}>See the six update cases</a></p>
+  </section>
+
+  <NextUp slug="tethys" />
+</Bench>

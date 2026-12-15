@@ -1,0 +1,51 @@
+---
+import Bench from '~/layouts/Bench.astro';
+import Beat from '~/components/bench/Beat.astro';
+import NextUp from '~/components/bench/NextUp.astro';
+import SubHead from '~/components/tethys/SubHead.astro';
+import UpdateLab from '~/components/tethys/UpdateLab';
+import '~/components/tethys/tethys.css';
+import { url } from '~/lib/url';
+---
+<Bench title="Tethys: when an update goes wrong | Aayush Sharma" description="Six update cases on an ESP32 board: two slots, a signature check, and a trial that ends only when the board calls home." current="tethys">
+  <SubHead ask="What happens when an update goes wrong?" line="An update replaces the program on a board. If the new program fails, the board must still work." />
+
+  <section class="wrap tx-lab" aria-label="Send an update">
+    <p class="tx-sim">The board and the clock are simulated here. The steps and the board's reports follow my firmware.</p>
+    <UpdateLab client:visible={{ rootMargin: '900px' }} />
+  </section>
+
+  <Beat title="Two slots, one in use.">
+    <p>Each board keeps two copies of its program. The new version goes into the spare slot. The running one stays as it is.</p>
+  </Beat>
+
+  <Beat title="It counts only after it calls home." flip>
+    <p>A new version can start well and still fail to reach the server. So the board keeps it only after the server answers.</p>
+    <p class="small">If no call comes in 60 seconds, the board goes back to the old version by itself.</p>
+  </Beat>
+
+  <Beat title="The server cannot sign.">
+    <p>I sign each update on my own laptop. The server holds no signing key. A break-in at the server cannot make a board run new code.</p>
+  </Beat>
+
+  <section class="wrap tx-details tx-sub">
+    <details class="more">
+      <summary>Two yeses before a restart</summary>
+      <div>
+        <p>A checked update waits for a safe moment. The server must say go, and it says go only while the board is not paused.</p>
+        <p>The board must also say yes. By default, yes means that nothing is moving. A no is asked again every 10 seconds.</p>
+        <p>An update travels as a command with the label firmware. So keys, pauses and webhooks apply to it. The AI's key cannot start one.</p>
+      </div>
+    </details>
+    <details class="more">
+      <summary>What this does not cover</summary>
+      <div>
+        <p>The boards do not use Secure Boot, a chip feature that runs only signed programs. A person with the board and a cable can load any program.</p>
+        <p>The signature check protects against everyone who cannot touch the board.</p>
+      </div>
+    </details>
+    <p class="tx-link"><a href={url('/tethys/tests/')}>See the 23 failure tests</a></p>
+  </section>
+
+  <NextUp slug="tethys" />
+</Bench>

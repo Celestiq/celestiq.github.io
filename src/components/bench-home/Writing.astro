@@ -1,0 +1,25 @@
+---
+/** The notebook: three essays, written on a page beside the notebook drawing. */
+import { getEntry } from 'astro:content';
+import { url } from '~/lib/url';
+import Notebook from '~/components/objects/Notebook.astro';
+const picks = [
+  ['the-chokepoint-how-communication', 'The Chokepoint'],
+  ['why-we-need-a-decentralized-economy', 'Why We Need a Decentralized Economy and Localized Governance'],
+  ['how-to-run-an-ai-model-100x-faster', 'How to run an AI model 100x faster locally'],
+];
+const essays = await Promise.all(picks.map(async ([slug, title]) => ({ slug, title, minutes: (await getEntry('writing', slug))?.data.minutes })));
+---
+<section class="nb" id="writing" aria-labelledby="h-writing">
+  <div class="wrap nb-in">
+    <div class="nb-obj"><Notebook /></div>
+    <div class="nb-say">
+      <h2 id="h-writing">I also write.</h2>
+      <p class="lede">I write essays about technology, rules and the people who live with both.</p>
+      <ul class="essays">
+        {essays.map((e) => <li><a href={url(`/writing/${e.slug}/`)}><span class="t">{e.title}</span>{e.minutes && <span class="m">{e.minutes} minutes</span>}</a></li>)}
+      </ul>
+      <p><a class="btn" href={url('/writing/')}>Read the essays</a></p>
+    </div>
+  </div>
+</section>

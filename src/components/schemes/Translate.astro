@@ -1,0 +1,48 @@
+---
+/** One more thing: one scheme, a switch between the official text and the same text in common words.
+    Built at build time from the same record and the same rewording rules the demo uses. Works without JavaScript. */
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { sentenceSpans, plain } from './engine';
+
+const NAME = 'Mata Shabri Mahila Sashktikaran Yojana';
+const root = join(process.cwd(), 'public/schemes/ix');
+const meta = JSON.parse(readFileSync(join(root, 'meta.json'), 'utf8'));
+const d: number = meta.docs.findIndex((r: [string]) => r[0] === NAME);
+const row = meta.docs[d];
+const shard = JSON.parse(readFileSync(join(root, 'd', `${String(Math.floor(d / 64)).padStart(2, '0')}.json`), 'utf8'));
+const [link, , benefits, eligibility] = shard[d % 64] as string[];
+const where: string = meta.groups[row[1]];
+
+let k = 0;
+const part = (text: string) => sentenceSpans(text).map((s) => ({ off: text.slice(s.start, s.end), words: plain(text.slice(s.start, s.end)), c: k++ % 4 }));
+const get = part(benefits);
+const who = part(eligibility);
+---
+<div class="tr">
+  <div class="tr-sheet">
+    <div class="tr-head">
+      <span class="tape" style="--r:-1.5deg">{row[0]}</span>
+      <p>A {where} scheme, from its official record.</p>
+    </div>
+    <input id="tr-in" class="tr-in sr-only" type="checkbox" role="switch" aria-label="Common words" />
+    <label for="tr-in" class="tr-switch">
+      <span class="a">Official text</span>
+      <span class="track" aria-hidden="true"><span class="knob"></span></span>
+      <span class="b">Common words</span>
+    </label>
+    <div class="tr-pane official-t">
+      <h4>Benefits</h4>
+      <p class="off">{get.map((s) => <><mark class={`hl${s.c}`}>{s.off}</mark>{' '}</>)}</p>
+      <h4>Eligibility</h4>
+      <p class="off">{who.map((s) => <><mark class={`hl${s.c}`}>{s.off}</mark>{' '}</>)}</p>
+    </div>
+    <div class="tr-pane words">
+      <h4>What you get</h4>
+      <div class="plain-l">{get.map((s) => <p><span class={`mk hl${s.c}`}>{s.words}</span></p>)}</div>
+      <h4>Who can apply</h4>
+      <div class="plain-l">{who.map((s) => <p><span class={`mk hl${s.c}`}>{s.words}</span></p>)}</div>
+    </div>
+    <p class="tr-foot">Each colour marks the same sentence on both sides. <a href={link} target="_blank" rel="noopener">Official page</a></p>
+  </div>
+</div>

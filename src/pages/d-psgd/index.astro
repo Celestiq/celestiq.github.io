@@ -1,0 +1,174 @@
+---
+import Bench from '~/layouts/Bench.astro';
+import PageHero from '~/components/bench/PageHero.astro';
+import Beat from '~/components/bench/Beat.astro';
+import NextUp from '~/components/bench/NextUp.astro';
+import Screens from '~/components/d-psgd/Screens';
+import ScreensStill from '~/components/d-psgd/ScreensStill.astro';
+import Wiring from '~/components/d-psgd/Wiring.astro';
+import Bet, { type Net } from '~/components/d-psgd/Bet';
+import Rescue from '~/components/d-psgd/Rescue';
+import RingPlot from '~/components/d-psgd/RingPlot';
+import Curves, { type Line } from '~/components/d-psgd/Curves';
+import { item } from '~/data/bench';
+import type { Study, Cond } from '~/components/d-psgd/lib/study';
+import raw from '../../../public/d-psgd/study2.json';
+
+const b = item('d-psgd');
+const study = raw as unknown as Study;
+const C = study.conditions;
+
+// The bet's picture: real predictions of seed 0, rows sorted by each user's share of happy tweets, columns (every
+// second held-out tweet) sorted by how many all-to-all models call the tweet happy. One order for all three panels.
+const m = study.meta.pred_points;
+const vote = Array.from({ length: m }, (_, t) => C.full.seed0.preds.reduce((s, row) => s + (row[t] === '1' ? 1 : 0), 0));
+const cols = vote.map((_, t) => t).sort((x, y) => vote[x] - vote[y]).filter((_, i) => i % 2 === 0);
+const rows = study.nodes.pos_frac.map((_, i) => i).sort((x, y) => study.nodes.pos_frac[x] - study.nodes.pos_frac[y]);
+const preds = (c: Cond) => rows.map((r) => cols.map((t) => C[c].seed0.preds[r][t]).join(''));
+const nets: Net[] = [
+  { id: 'ring', name: 'Ring', score: '0.2957', acc: '68.2%', preds: preds('ring') },
+  { id: 'random', name: 'Random', score: '0.4845', acc: '70.7%', preds: preds('fixed_random') },
+  { id: 'full', name: 'All to all', score: '0.4972', acc: '70.6%', preds: preds('full') },
+];
+
+const r4 = (v: number) => Math.round(v * 1e4) / 1e4;
+const ringPts = C.ring.spread!.map((ck) => ck.map(([x, y]) => [r4(x), r4(y)] as [number, number]));
+const lines: Line[] = ([['ring', 'Ring'], ['dynamic_ring', 'Shuffled ring'], ['full', 'All to all'], ['fixed_random', 'Random'], ['dynamic_random', 'Shuffled random']] as [Cond, string][])
+  .map(([id, name]) => ({ id, name, loss: C[id].loss.mean.map(r4), acc: C[id].acc.mean.map(r4), end: { loss: C[id].final.loss.mean, acc: C[id].final.acc.mean } }));
+---
+<Bench title={`${b.name} | Aayush Sharma`} description="100 computers train one AI model with no main computer. How you connect them decides how well it works." current="d-psgd">
+  <PageHero slug="d-psgd">
+    <Screens client:load />
+    <noscript><ScreensStill /></noscript>
+  </PageHero>
+
+  <Beat title="Training AI takes many computers. One of them is in charge.">
+    <p>Each computer sends its work to the main one. The main one mixes it and sends it back. If the main one is slow, all of them wait.</p>
+    <Wiring slot="show" kind="hub" />
+  </Beat>
+
+  <Beat title="Take the main computer away." flip>
+    <p>Each computer learns from its own data. Then it compares notes with a few neighbours.</p>
+    <Wiring slot="show" kind="ring" />
+  </Beat>
+
+  <section id="demo" class="wrap sect demo" aria-labelledby="bet-h">
+    <div class="head">
+      <h2 id="bet-h">Place your bet.</h2>
+      <p>I connected 100 computers in three ways. Each one learned from the tweets of one person. The task: tell happy tweets from sad tweets.</p>
+      <p>Here is the practice score of each network. Lower is better. Which one made the best AI?</p>
+    </div>
+    <Bet client:visible={{ rootMargin: '900px' }} nets={nets} />
+    <noscript>
+      <p class="still">The ring had the best practice score and the worst test result. Test accuracy: ring 68.2%, random 70.7%, all to all 70.6%.</p>
+      <p class="still">Each computer had about 33 tweets. In the ring, each one memorised its own.</p>
+    </noscript>
+  </section>
+
+  <section class="wrap sect demo fix" aria-labelledby="fix-h">
+    <div class="head">
+      <h2 id="fix-h">Can you save the ring without new cables?</h2>
+    </div>
+    <Rescue client:visible={{ rootMargin: '900px' }} />
+  </section>
+
+  <Beat title="One more thing. The models drew their own network.">
+    <p>I plotted each trained model as one dot. The plot had no information about the connections. The dots formed a ring.</p>
+    <RingPlot slot="show" client:visible={{ rootMargin: '900px' }} pts={ringPts} rounds={study.meta.checkpoints} />
+  </Beat>
+
+  <section id="build" class="wrap sect build" aria-labelledby="build-h">
+    <div class="head">
+      <h2 id="build-h">How I ran the study</h2>
+      <p>I reproduced a 2017 paper, then asked a new question. All the code and results are public.</p>
+      <p><a href={b.repo}>Read the code and the notebook on GitHub</a></p>
+    </div>
+    <div class="folds">
+      <details class="more">
+        <summary>The method</summary>
+        <div>
+          <p>The method is D-PSGD, short for decentralised parallel stochastic gradient descent. Lian and others described it in 2017.</p>
+          <p>In each round, a computer measures a gradient on 32 of its own tweets. A gradient is the direction that lowers its error. Next, it averages its model with its neighbours. Then it takes its own step.</p>
+          <p>A mixing matrix sets the weights of that average. For each network, I checked that each row and each column adds up to 1.</p>
+          <p>The data is Sentiment140, a set of tweets labelled happy or sad by their emoticons. I took 100 users with at least 20 tweets each. Each computer holds the tweets of one user.</p>
+          <p>Each tweet becomes 150 numbers, made from weighted word counts. Each model has 150 inputs, 64 hidden units and 2 outputs.</p>
+          <p>Training ran for 1,000 rounds with a learning rate of 0.01. I ran each network 5 times with different random seeds. I ran the two main claims again from scratch, 15 times each.</p>
+          <p>In the random network, each computer links to 4 others at random. Links go both ways, so each computer has about 8 neighbours.</p>
+          <p>The mixing rate, ρ, says how slowly a network spreads news. Lower is faster. I computed it before training: 0.9974 for the ring, 0.5843 for random and 0 for all to all.</p>
+          <p>Each comparison uses a Mann-Whitney U test on the final value of each run.</p>
+        </div>
+      </details>
+      <details class="more">
+        <summary>The results over time</summary>
+        <div>
+          <p>Each line is the mean of 5 runs. The ring's practice score drops below the others from the first rounds. Its test accuracy stays below them.</p>
+          <Curves client:visible={{ rootMargin: '900px' }} rounds={C.ring.rounds} lines={lines} />
+          <p>The 100 ring models agreed on 42% of the test tweets. Under all to all, they agreed on 96%.</p>
+          <p>The shuffled ring ends level with all to all. Shuffling also cut the ring's consensus gap by 99.8%. The consensus gap is the average distance between each model and the mean model.</p>
+          <p>On the random network, shuffling made no clear difference to accuracy. That network already spread news well.</p>
+        </div>
+      </details>
+      <details class="more">
+        <summary>Mistakes I made</summary>
+        <div>
+          <h3>One run told me the opposite.</h3>
+          <p>My first study used phone sensor data, 20 computers and 50 rounds. One run showed random ahead of all to all on practice score. Over 5 runs, the difference went away. Since then, each number I report comes from several runs.</p>
+          <h3>A measure counted the wrong thing.</h3>
+          <p>My first check of how different the computers' data were gave a skew of 2.27 times. It counted how much data each computer had. I measured it again by the share of each class in each computer. The skew was 0.98 times, so the data were evenly mixed. That explains why the first study lost no accuracy and the tweet study did.</p>
+          <h3>A test mixed up two causes.</h3>
+          <p>My first rescue shuffled a random network and compared it with the ring. That network also had about four times as many links. So I could not tell if shuffling or the extra links helped. The shuffled ring fixes this. It keeps two neighbours and the same ρ, and only the shuffling changes.</p>
+        </div>
+      </details>
+      <details class="more">
+        <summary>What this study does not show</summary>
+        <div>
+          <ul class="list">
+            <li>Training stopped at 1,000 rounds. Accuracy was still rising, so these numbers compare networks at one point in training.</li>
+            <li>A simple central model does better. Logistic regression on the same features reached 74.6%. The networks here end between 68% and 71%.</li>
+            <li>I fitted the word features on all the training tweets together. A deployed network of computers could not do that.</li>
+            <li>The test tweets come from the same 100 users. So the test says nothing about new users.</li>
+            <li>The labels come from emoticons, so some of them are noisy.</li>
+            <li>The ring has 2 neighbours per computer and random has about 8. The shuffled ring is the fair comparison.</li>
+            <li>The random network comes from one random draw.</li>
+            <li>I made many comparisons and did not correct for that. That is why I ran the two main claims 15 times.</li>
+            <li>The rescue is a known idea. Koloskova and others proved in 2020 that training on changing networks converges. My result is one measured case of it.</li>
+          </ul>
+        </div>
+      </details>
+      <details class="more">
+        <summary>Papers</summary>
+        <div>
+          <ul class="list papers">
+            <li><a href="https://arxiv.org/abs/1705.09056">Lian and others, 2017: the D-PSGD paper</a></li>
+            <li><a href="https://arxiv.org/abs/2003.10422">Koloskova and others, 2020: training on networks that change</a></li>
+            <li><a href="https://arxiv.org/abs/2210.07881">EquiTopo</a> and <a href="https://arxiv.org/abs/2305.11420">the Base-(k+1) Graph</a>: networks built for stronger guarantees</li>
+            <li>Go, Bhayani and Huang, 2009: Sentiment140, tweets labelled by emoticons</li>
+            <li><a href={b.repo}>My code, the notebook and each result on the way</a></li>
+          </ul>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <NextUp slug="d-psgd" />
+</Bench>
+
+<style>
+  .head { display: grid; gap: 1.2rem; margin-bottom: clamp(1.6rem, 3.5vw, 2.6rem); }
+  .head p { font-size: var(--t-lede); line-height: 1.45; max-width: 40ch; }
+  .fix { padding-top: 0; }
+  .fix .head { display: block; } .fix h2 { max-width: 24ch; }
+  .still { margin-top: 1.2rem; font-size: var(--t-lede); }
+  .build .head { max-width: 46rem; }
+  .folds { max-width: 50rem; }
+  .folds :global(details > div) { display: grid; gap: 1rem; }
+  .folds h3 { font-size: 1.3rem; margin-top: .6rem; }
+  .list { display: grid; gap: .7rem; }
+  .list li { position: relative; padding-left: 1.2rem; max-width: 60ch; }
+  .list li::before { content: ''; position: absolute; left: 0; top: .8em; width: .6rem; height: 2px; background: var(--pencil); }
+  .papers a { font-weight: 600; }
+  @media (min-width: 900px) {
+    .demo .head { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: clamp(2rem, 4vw, 4.5rem); align-items: start; }
+    .demo .head h2 { grid-row: span 2; }
+  }
+</style>

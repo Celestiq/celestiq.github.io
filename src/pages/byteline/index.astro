@@ -1,0 +1,131 @@
+---
+import Bench from '~/layouts/Bench.astro';
+import PageHero from '~/components/bench/PageHero.astro';
+import Beat from '~/components/bench/Beat.astro';
+import NextUp from '~/components/bench/NextUp.astro';
+import HeroScene from '~/components/byteline/HeroScene.astro';
+import Recorder from '~/components/byteline/Recorder.astro';
+import Flow from '~/components/byteline/Flow.astro';
+import DemoCheck from '~/components/byteline/DemoCheck.tsx';
+import BugRace from '~/components/byteline/BugRace.tsx';
+import PipelineReplay from '~/components/byteline/PipelineReplay.tsx';
+import { item } from '~/data/bench';
+import { url } from '~/lib/url';
+import '~/components/byteline/byteline.css';
+const b = item('byteline');
+---
+<Bench title={`${b.name} | Aayush Sharma`} description="Byteline turns a long report into a one-minute video, and checks each number in the charts against the report." current="byteline">
+  <PageHero slug="byteline"><HeroScene /></PageHero>
+
+  <Beat title="Researchers write long reports. Few people read them.">
+    <p>A short video reaches more people. It also takes hours or days to make. AI video tools are fast, and they can invent facts.</p>
+  </Beat>
+
+  <Beat title="Byteline makes the video and checks each number." flip>
+    <p>The author records one minute on a phone. AI agents write the script, draw the charts, add captions and cut the video.</p>
+    <p>In my 16 test runs it took 2 to 5 minutes and cost less than one dollar.</p>
+    <Recorder slot="show" />
+  </Beat>
+
+  <section id="demo" class="wrap bl-sect" aria-labelledby="demo-h">
+    <div class="bl-head">
+      <h2 id="demo-h">Try to fool it.</h2>
+      <p class="small soft">The check runs in your browser. I wrote this sample report, and its numbers are invented.</p>
+    </div>
+    <DemoCheck client:visible={{ rootMargin: '900px' }} />
+
+    <figure class="bl-film" data-film>
+      <div class="bl-phone">
+        <video muted playsinline loop preload="none" width="1080" height="1920" poster={url('/byteline/byteline-render-poster.jpg')} aria-label="Sample video made from the sample report">
+          <source src={url('/byteline/byteline-render.mp4')} type="video/mp4" />
+        </video>
+      </div>
+      <figcaption>A sample video. The author's face would go where the white bars are.</figcaption>
+    </figure>
+  </section>
+
+  <section class="wrap bl-sect" aria-labelledby="omt-h">
+    <div class="bl-head">
+      <h2 id="omt-h">One more thing. The bug that hid from me.</h2>
+      <p class="bl-lede">My program saved a video with no charts. Seconds later it saved a second video on top. There was no error message.</p>
+    </div>
+    <BugRace client:visible={{ rootMargin: '900px' }} />
+    <p class="small soft bl-sim">A drawing of the bug. The timings are made up.</p>
+  </section>
+
+  <section id="build" class="wrap bl-sect bl-build" aria-labelledby="build-h">
+    <div class="bl-head">
+      <h2 id="build-h">How I built it</h2>
+      <p class="bl-lede">I built Byteline for the micro1 Agentic Workflows Hackathon.</p>
+    </div>
+    <Flow />
+    <p class="bl-short">Six AI agents share the work. Plain Python code does the checks and cuts the video.</p>
+
+    <div class="bl-more">
+      <details class="more">
+        <summary>The steps, from report to video</summary>
+        <div class="bl-fold">
+          <p>The program is a graph of steps, built with LangGraph. Some steps run at the same time.</p>
+          <p>One agent picks when each chart shows. It sees only a name and one line for each chart. So a choice about the edit cannot change a number.</p>
+          <p>The wait for the recording is a saved pause. The program can restart while it waits, and the run goes on later.</p>
+          <PipelineReplay client:idle />
+        </div>
+      </details>
+      <details class="more">
+        <summary>Safety for code that AI writes</summary>
+        <div class="bl-fold">
+          <p>An agent writes Python code for each chart. Before the code runs, a program reads it and blocks risky calls, such as <code>eval</code>, <code>exec</code>, <code>open</code> and <code>os.system</code>.</p>
+          <p>Then the code runs in a Docker container. This is a sealed box that is thrown away after one use. It has no network, and its files are read-only.</p>
+          <p>The box gets one processor, 512 MB of memory, 64 processes and 20 seconds. The code runs without admin rights. The chart picture is copied out, and then the box is deleted.</p>
+          <p>A second AI looks at each chart picture. It can send a chart back for a fix two times. After the third failed check, the program drops the chart and shows the speaker.</p>
+        </div>
+      </details>
+      <details class="more">
+        <summary>What a video costs</summary>
+        <div class="bl-fold">
+          <div class="bl-table" role="region" aria-label="What a video costs" tabindex="0">
+            <table>
+              <thead><tr><th scope="col"><span class="sr-only">Measure</span></th><th scope="col"><p>By hand (my estimate)</p></th><th scope="col"><p>Byteline (16 test runs)</p></th></tr></thead>
+              <tbody>
+                <tr><th scope="row"><p>Cost of one video</p></th><td><p>75 to 810 US dollars</p></td><td><p>Less than 1 US dollar</p></td></tr>
+                <tr><th scope="row"><p>Time a person works</p></th><td><p>2.5 to 8 hours</p></td><td><p>About 1 minute: the recording</p></td></tr>
+                <tr><th scope="row"><p>Time until the video is ready</p></th><td><p>Days</p></td><td><p>2 to 5 minutes</p></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>The by-hand numbers are my estimate from public freelance rates for scripts, editing and charts. I did not pay a freelancer to test them.</p>
+          <p>The Byteline numbers come from my 16 test runs. 15 runs reached the recording step. 12 of the 16 runs finished a video.</p>
+          <p>The second AI that checks each chart let me use a cheaper model to draw the charts. That model costs about ten times less. I measured the result informally while I built it.</p>
+        </div>
+      </details>
+      <details class="more">
+        <summary>What is missing</summary>
+        <div class="bl-fold">
+          <ul class="bl-list">
+            <li>The check that compares the chart value with the quote sits on a branch and waits for a merge.</li>
+            <li>The check compares letters. It proves that a number is in the report. It does not prove that the chart uses the number fairly.</li>
+            <li>Chart titles are not checked. Quotes are checked on quote cards only.</li>
+            <li>Nothing checks the words the author says. The author is responsible for the recording.</li>
+            <li>16 test runs is a small sample. I have not run Byteline for a client.</li>
+            <li>It is a hackathon build. It keeps its files and its database on one computer.</li>
+          </ul>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <NextUp slug="byteline" />
+</Bench>
+
+<script>
+  // The sample video plays only while it is on screen. With reduced motion it waits for a tap on its controls.
+  const fig = document.querySelector<HTMLElement>('[data-film]');
+  const v = fig?.querySelector('video');
+  if (fig && v) {
+    const still = matchMedia('(prefers-reduced-motion: reduce)');
+    if (still.matches) v.controls = true;
+    else new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) { v.preload = 'auto'; v.play().catch(() => { v.controls = true; }); } else v.pause();
+    }, { threshold: 0.5 }).observe(v);
+  }
+</script>

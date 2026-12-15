@@ -1,0 +1,120 @@
+---
+import Bench from '~/layouts/Bench.astro';
+import PageHero from '~/components/bench/PageHero.astro';
+import Beat from '~/components/bench/Beat.astro';
+import NextUp from '~/components/bench/NextUp.astro';
+import Sweep from '~/components/schemes/Sweep.tsx';
+import Demo from '~/components/schemes/Demo.tsx';
+import Translate from '~/components/schemes/Translate.astro';
+import RulesDrawing from '~/components/schemes/RulesDrawing.astro';
+import AgentDrawing from '~/components/schemes/AgentDrawing.astro';
+import stats from '~/components/schemes/data/stats.json';
+import '~/components/schemes/schemes.css';
+
+const groups = stats.groups as [string, number][];
+const count = (g: string) => groups.find((x) => x[0] === g)![1];
+const fmt = (n: number) => n.toLocaleString('en-IN');
+---
+<Bench title="Scheme Finder | Aayush Sharma" description="Describe your life in a sentence. Scheme Finder searches 3,148 Indian government schemes and answers in common words." current="schemes">
+  <PageHero slug="schemes"><Sweep client:load /></PageHero>
+
+  <Beat title="India has thousands of government schemes. How do you find yours?">
+    <p>Each scheme has its own rules for age, income, state and work. The longest set of rules has 1,429 words.</p>
+    <RulesDrawing slot="show" />
+  </Beat>
+
+  <Beat title="Say who you are. It finds the schemes.">
+    <p>It searches 3,148 schemes, asks for what it needs to know, and answers in common words.</p>
+  </Beat>
+
+  <section id="demo" class="demo-sect wrap">
+    <h2>Describe your life in one sentence.</h2>
+    <p class="sim">My agent uses an AI model. This page uses a lighter keyword search, so it runs free on your phone.</p>
+    <Demo client:visible={{ rootMargin: '900px' }} />
+  </section>
+
+  <section class="wrap sect tr-sect">
+    <h2>One more thing. It translates.</h2>
+    <Translate />
+  </section>
+
+  <section id="build" class="wrap sect build">
+    <div class="build-top">
+      <div class="build-say">
+        <h2>How I built it</h2>
+        <p class="lede">The agent is a loop around an AI model. The model reads your sentence. Then it searches, asks you a question, or answers.</p>
+        <p>A search tool turns your sentence into a few short searches, one for each fact about you.</p>
+      </div>
+      <AgentDrawing />
+    </div>
+
+    <div class="build-more">
+      <details class="more">
+        <summary>How the agent works</summary>
+        <div>
+          <p>I built it in Python with LangGraph, a library for agents that call tools. One step decides to search or to reply. A second step runs the search. A third step writes the answer.</p>
+          <p>My first version searched on every turn, even for small talk. It also sent only one search per turn. The rules for the search tool fixed both.</p>
+          <p>The rules ask for two to four short searches, one for each fact. The facts are where you live, who you are, what you need, and limits such as income or age. Each search has fewer than twelve words. When the results are weak, it tries other words, at most twice.</p>
+          <p>It ranks schemes by how well you fit. Then it ranks by the money, and by how easy it is to apply. If a deciding fact is missing, it asks one or two short questions first.</p>
+          <p>The data file is 21 MB. I cut it into pieces of 1,000 characters, and each piece overlaps the next by 200. A model from OpenAI turns each piece into an embedding, a list of numbers that stands for its meaning. FAISS, a search library, finds the pieces closest to a search.</p>
+          <p>Building that index took several minutes and hit OpenAI's rate limits. So I keep it on disk, under a fingerprint of the data and the settings. Each chat is saved in one SQLite file. I moved from gpt-5-nano to gpt-5-mini, because matching rules takes a few steps of reasoning.</p>
+          <p>The answers have no symbols, bullets or emoji. Money is in rupees, with lakh or crore in words. An answer has at most 1,000 characters. A person can read it aloud or send it as a text message.</p>
+          <figure>
+            <pre><code>Avoid symbols: write “greater than”, “per cent”, “rupees”.
+Show large numbers in numerals + words: 8,00,000 (eight lakh).
+No emojis or bullets.
+Write money like “rupees 50,00,000 (fifty lakh)”.</code></pre>
+            <figcaption>Four lines from the instructions the model gets.</figcaption>
+          </figure>
+        </div>
+      </details>
+      <details class="more">
+        <summary>How well the search works</summary>
+        <div>
+          <p>I wrote 28 situations, from a widow in Haryana to a question about butter chicken. I tuned the keyword search on this page with them.</p>
+          <p>For each situation, I read the top three answers. I judged 76% of them relevant: schemes I would give to that person.</p>
+          <p>Then I wrote eight new situations and ran them once. On these, 55% of the top three answers were relevant. This is the fairer number, because I did not tune the search on them.</p>
+          <p>Both numbers measure the keyword search on this page. They do not measure the agent and its AI model.</p>
+          <p>Each of the 28 situations put a good scheme in the top six. Where nothing fits, the answer was empty. A scheme from another state cannot appear. That filter runs before any search.</p>
+        </div>
+      </details>
+      <details class="more">
+        <summary>What the data shows</summary>
+        <div>
+          <p>The {fmt(stats.n)} schemes come from myscheme.gov.in. {count('Central government')} are central. Each of the others belongs to one state or union territory.</p>
+          <p>The spread is uneven. Gujarat lists {count('Gujarat')} schemes. Uttar Pradesh, the state with the most people, lists {count('Uttar Pradesh')}. So the place you live decides most of the answer.</p>
+          <p>A typical set of rules has {stats.eligWords.median} words. {stats.eligWords.over200} sets have more than 200 words, and the longest has {fmt(stats.eligWords.max)}.</p>
+          <p>{stats.casteCert} schemes ask for a caste certificate, and {stats.incomeCert} ask for an income certificate. {stats.womenOnly} are for women only. {stats.disabilityOnly} are for people with a disability.</p>
+        </div>
+      </details>
+      <details class="more">
+        <summary>What is missing</summary>
+        <div>
+          <ul>
+            <li>It is a prototype. The repository has no tests, and no applicant has tried it. I cannot say how often its answers are right for a person.</li>
+            <li>The data is a snapshot from August 2025. Schemes change, close and open after that date.</li>
+            <li>The rules allow a second round of searches. In the code, the search step goes straight to the answer step. So the model gets one round.</li>
+            <li>It reads five pieces for each search. A deciding rule in another piece can be missed.</li>
+            <li>It works in English. Many of the people who need it read other languages.</li>
+            <li>The keyword search on this page misses schemes that use other words. If you do not mention a disability, it assumes you have none.</li>
+          </ul>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <NextUp slug="schemes" />
+</Bench>
+
+<style>
+  .tr-sect { display: grid; gap: 1.6rem; }
+  .tr-sect h2 { max-width: 16ch; }
+  .build { display: grid; gap: clamp(2rem, 5vw, 4rem); }
+  .build-top { display: grid; gap: 2rem; }
+  .build-say { display: grid; gap: 1.2rem; align-content: center; }
+  .build-say p:not(.lede) { max-width: 40ch; }
+  @media (min-width: 900px) {
+    .build-top { grid-template-columns: 1fr 1fr; align-items: center; gap: clamp(2rem, 5vw, 5rem); }
+    .tr-sect :global(.tr) { max-width: 780px; }
+  }
+</style>
